@@ -846,7 +846,7 @@ function spike(side) {
 }
 const hermes = side => tb2(side, 'hermes');
 
-export const parts = { build, mat, fmtvCab, uralCab, chassis, fenders, headlight, antenna, toolbox, arch, wellPts, mirrorArm, rail, tank };
+export const parts = { pickup, build, mat, fmtvCab, uralCab, chassis, fenders, headlight, antenna, toolbox, arch, wellPts, mirrorArm, rail, tank };
 export const MAKERS = { qassam, technical, manpads, coast, boats, tanker, spike, hermes, tor, shilka, s350, kalibr, bastion, polyana, avenger, orion, cram, irondome, sling, patriot, s300, thaad, arrow3, nasams, pantsir, gepard, ironbeam, s400, shahed, himars, tomahawk, iskander, reaper, grad, brahmos, tb2, atacms, f16: f16base('f16', 6.1, 'stormshadow'), mig29: f16base('mig29', 7.3, 'kh29'), a10: f16base('a10', 10, 'maverick'), su25: f16base('su25', 8.4, 'kh25'), radar, fcs, jammer, decoy, burke, burkeT, slava, slavaP, frigate, frigateN, gorshkov, gorshkovK, skjold, karakurt, virginia, kilo };
 
 // ---------- missiles and aircraft (nose = +Z, centred) ----------

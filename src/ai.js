@@ -1,7 +1,7 @@
 // The other commander. Same economy, same weapons, same rules as the player. It learns which
 // weapons get through, probes, goes quiet, then hits everything at once.
 import { UNITS, MISSILES, DIFF, OPENING, BLOC, IRR, isOwn } from './data.js';
-import { MAP, cross, canBuild, canSail, groundH } from './terrain.js';
+import { MAP, cross, cuts, canBuild, canSail, groundH } from './terrain.js';
 import { other } from './sim.js';
 const R = Math.random, rr = (a, b) => a + (b - a) * R(), hyp = Math.hypot; const pickW = L => { let w = L.reduce((a, b) => a + b[1], 0) * R(); for (const [v, k] of L) if ((w -= k) <= 0) return v; return L.length ? L[L.length - 1][0] : null; };
 export class Commander {
@@ -10,7 +10,7 @@ export class Commander {
   support(c) {
     const S = this.sim.S, k = this.side === 'a' ? .6 : { easy: .3, normal: .55, hard: .85 }[S.diff]; if (R() > k || this.sim.held(this.side)) return; const br = c.i !== undefined && c.kind === 'coming' ? cross[c.i] : null, A = this.ready(); if (!A.length) return;
     const heavy = ['tomahawk', 'kalibr', 'iskander', 'brahmos', 'bastion', 'f16', 'mig29'], hunt = { a10: 6, su25: 6, reaper: 5, orion: 4, tb2: 4, hermes: 4, spike: 5, mig29: 2.5, himars: 2.4, atacms: 2, shahed: 1, grad: 1.4 };
-    if (br && br.kind === 'bridge' && R() < .5) { const H = A.filter(u => heavy.includes(u.type) && this.sim.canReach(u, br.x, 0)); if (H.length) { const z = rr(-12, 12); this.sim.strike(H.slice(0, 3).map(u => ({ id: u.id, n: Math.min(u.mag, 3) })), { x: br.x, z }, true, 0); return; } }
+    if (br && cuts(br.kind) && R() < .5) { const H = A.filter(u => heavy.includes(u.type) && this.sim.canReach(u, br.x, 0)); if (H.length) { const z = rr(-12, 12); this.sim.strike(H.slice(0, 3).map(u => ({ id: u.id, n: Math.min(u.mag, 3) })), { x: br.x, z }, true, 0); return; } }
     const t = this.sim.get(c.id); if (!t || t.dead) return; const u = pickW(A.filter(u => hunt[u.type] && this.sim.canReach(u, t.x, t.z)).map(u => [u, hunt[u.type]])); if (u) this.sim.strike([{ id: u.id, n: UNITS[u.type].jet ? u.mag : UNITS[u.type].plane ? 1 : u.type === 'grad' ? 16 : u.type === 'himars' ? 4 : u.type === 'spike' ? 3 : 2 }], { x: t.x, z: t.z, id: t.id }, false, 0);
   }
   lost(m) { this.m.tried[m.type] = (this.m.tried[m.type] || 0) * .97 + 1; }
@@ -45,7 +45,7 @@ export class Commander {
     for (const u of this.units(u => UNITS[u.type].role === 'off' && !UNITS[u.type].plane && !u.par && u.st === 'ready' && u.spot > 0 && u.idle > .8 && u.idle < 4 && !u.q.length)) if (R() < .16) { const p = this.spotFor(u.type); if (p && hyp(p[0] - u.x, p[1] - u.z) < 330) sim.move(u, p[0], p[1]); }
     for (const q of S.mis) if (q.side === foe && MISSILES[q.type].arm && !q.dead && q.det && !q.sd) { q.sd = 1; const u = sim.get(q.tid); if (u && R() < (S.diff === 'easy' ? .25 : .5)) { u.shut = S.t + 7; } } // switch the radar off and hope
     for (const u of this.units(u => UNITS[u.type].alt && u.st === 'ready' && !u.air && u.plane && !u.q.length)) if (R() < .012) sim.rearm(u, R() < .3 + .5 * Math.min(1, ((m.seen.drone || 0) + (m.seen.cruise || 0) * 2 + (m.seen.air || 0) * 3) / 40) ? 2 : R() < .5 ? 1 : 0);
-    for (const u of this.units(u => u.sea && !u.ally && !u.par && !u.go && u.st === 'ready')) if (R() < (u.spot > 0 ? .09 : .012)) { const p = this.spotFor(u.type); if (p && hyp(p[0] - u.x, p[1] - u.z) < 260 && !cross.some(c => c.kind === 'bridge' && (c.x - p[0]) * (c.x - u.x) < 0)) sim.move(u, p[0], p[1]); if (u.hp < u.max * .6 && me.money > 260 && !u.rep) sim.repair(u); }
+    for (const u of this.units(u => u.sea && !u.ally && !u.par && !u.go && u.st === 'ready')) if (R() < (u.spot > 0 ? .09 : .012)) { const p = this.spotFor(u.type); if (p && hyp(p[0] - u.x, p[1] - u.z) < 260 && !cross.some(c => c.kind !== 'road' && c.kind !== 'ferry' && (c.x - p[0]) * (c.x - u.x) < 0)) sim.move(u, p[0], p[1]); if (u.hp < u.max * .6 && me.money > 260 && !u.rep) sim.repair(u); }
     for (const i of me.infra) if (me.money > 170 && (i.dead ? R() < .05 : i.hp < i.max * .55 && !i.rep && R() < .1)) sim.repair(i);
     if (m.buy <= 0) { m.buy = 2.5; this.shop(me, m); }
     if (m.tm <= 0) { if (m.ph === 'harass') { m.ph = 'quiet'; m.tm = rr(12, 24); } else if (m.ph === 'quiet') { m.ph = 'barrage'; m.tm = rr(14, 20); m.wave++; m.done = 0; } else { m.ph = 'harass'; m.tm = rr(34, 58) / this.D.ramp; } }
