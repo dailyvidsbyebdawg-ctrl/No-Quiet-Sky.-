@@ -126,6 +126,8 @@ export const ARSENAL = {
 export const BLOC = { av: 'w', us: 'w', il: 'w', ka: 'e', ru: 'e', hm: 'i', ax: 'i', fr: 'i' };
 // what counts against boats: anything with a gun
 for (const [t, k] of [['burke', .8], ['slava', .75], ['pantsir', .7], ['avenger', .5]]) { UNITS[t].gkill.boat = k; UNITS[t].ord.boat = 1; } for (const [t, k] of [['cram', .62], ['gepard', .85], ['shilka', .8], ['avenger', .42], ['burke', .5], ['slava', .4], ['ironbeam', .8]]) { UNITS[t].kill.boat = k; UNITS[t].ord.boat = 1; } UNITS.ironbeam.beam.boat = 3.2;
+// main guns: r reach, gap seconds between rounds, n rounds in a burst, rest between bursts, d damage and b blast of a shell, S size of the bang, aa chance a round brings down something small
+for (const [t, m] of [['burke', { r: 300, gap: 1.35, n: 6, rest: 11, d: 20, b: 6, S: 4.8, aa: .16, name: '127 mm' }], ['slava', { r: 310, gap: .75, n: 10, rest: 12, d: 17, b: 6, S: 4.8, aa: .14, two: 1, name: 'twin 130 mm' }], ['gorshkov', { r: 300, gap: 1.35, n: 6, rest: 11, d: 20, b: 6, S: 4.8, aa: .15, name: '130 mm' }], ['frigate', { r: 230, gap: .34, n: 12, rest: 10, d: 8, b: 4, S: 3.2, aa: .12, name: '57 mm' }], ['skjold', { r: 240, gap: .7, n: 8, rest: 10, d: 11, b: 4.5, S: 3.6, aa: .13, name: '76 mm' }], ['karakurt', { r: 240, gap: .7, n: 8, rest: 10, d: 11, b: 4.5, S: 3.6, aa: .13, name: '76 mm' }]]) UNITS[t].main = m;
 // ships belong to the navy now
 export const isOwn = (t, f) => { const d = UNITS[t]; return (ARSENAL[f] || ARSENAL.av).includes(d.hid || t); };
 // own: yours. ally: a friend sells it to you at list price. black: somebody's cousin knows a man

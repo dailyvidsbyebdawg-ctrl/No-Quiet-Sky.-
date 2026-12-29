@@ -8,7 +8,7 @@ const PLACE = { urban: { len: 1.7, rt: 1.25, top: 3600, wet: 1.0, tail: .5 }, hi
 export function createAcoustics(ac, out) {
   const X = { cam: null, right: null, load: 0, w: { urban: 0, hills: 0, coast: 0, open: 1 }, at: 'open' }, N = k => { const g = ac.createGain(); g.gain.value = k; return g; };
   // two buses: things that matter, and the bed under them (engines, small arms), which steps back when something big goes off
-  const main = N(1), bed = N(1), wet = N(1); main.connect(out); bed.connect(out); wet.connect(out); X.main = main; X.bed = bed;
+  const main = N(1), bed = N(1), wet = N(1); const gate = N(1); gate.connect(out); main.connect(gate); bed.connect(gate); wet.connect(gate); X.hush = v => gate.gain.setTargetAtTime(v ? 0 : 1, ac.currentTime, v ? .07 : .2); X.main = main; X.bed = bed;
   // ----- rooms -----
   const IR = {}, ir = k => { if (IR[k]) return IR[k]; const P = PLACE[k], sr = ac.sampleRate, n = P.len * sr | 0, b = ac.createBuffer(2, n, sr); let q = 77 + k.length * 131; const rnd = () => { q = Math.imul(q ^ q >>> 15, 1 | q); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; };
     const L = []; if (k === 'urban') for (let i = 0; i < 16; i++) L.push([.016 + .26 * Math.pow(rnd(), 1.4), .9 * Math.pow(.86, i), .003]); // slap off the nearest walls, then a street full of them
