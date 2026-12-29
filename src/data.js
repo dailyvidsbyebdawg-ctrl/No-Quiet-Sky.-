@@ -37,6 +37,14 @@ export const UNITS = {
   bastion: { name: 'Bastion', full: 'K-300P Bastion-P', role: 'off', black: 1, cost: 185, hp: 95, r: 13, mag: 2, rcost: 19, reload: 28, mis: 'oniks', gap: 2.2, setup: 6, blurb: 'Two supersonic missiles built to sink ships, and just as happy to hit a power station. Double damage against anything afloat.', real: 'Russia · P-800 Oniks supersonic missile' },
   orion: { name: 'Orion', full: 'Orion drone detachment', role: 'off', black: 1, cost: 125, hp: 90, r: 16, mag: 4, rcost: 2.4, reload: 20, mis: 'maml', plane: 40, air: 'orion', setup: 4, blurb: 'Long wings, quiet engine, four small guided bombs. Finds launchers and stays until it runs dry.', real: 'Russia · armed surveillance drone' },
   polyana: { name: 'Polyana', full: 'Polyana-D4 command post', role: 'sup', black: 1, cost: 115, hp: 80, r: 10, net: 340, setup: 5, blurb: 'Links every battery inside the ring. It picks the best shooter for each target, so five batteries stop firing at the same missile. Without one, each battery decides alone.', real: 'Russia · automated air defence command system' },
+  spike: { name: 'Spike', full: 'Spike NLOS launcher', role: 'off', cost: 95, hp: 65, r: 8, mag: 8, rcost: 2.6, reload: 18, range: 470, mis: 'spike', gap: .8, setup: 1.5, blurb: 'Eight small missiles flown onto the target by camera. Hits one launcher in a crowded street and leaves the street standing.', real: 'Israel · precision guided missile' },
+  hermes: { name: 'Hermes', full: 'Hermes 900 detachment', role: 'off', cost: 120, hp: 90, r: 16, mag: 4, rcost: 2.4, reload: 18, mis: 'maml', plane: 35, air: 'hermes', setup: 4, blurb: 'Circles for a long time and sees everything that moves. It is how you find a tunnel hub.', real: 'Israel · armed surveillance drone' },
+  qassam: { name: 'Rocket rails', full: 'Tunnel rocket rails', role: 'off', irr: 1, hide: 1, cost: 20, hp: 24, r: 7, mag: 6, rcost: .4, reload: 22, range: 560, mis: 'qassam', gap: .45, setup: 2, blurb: 'Six home-made rockets on a welded frame over a shaft. Up, fire, gone. Terrible aim, and cheaper than anything that can stop them.', real: 'Improvised · steel-pipe rockets' },
+  technical: { name: 'Technical', full: 'Rocket technical', role: 'off', irr: 1, cost: 32, hp: 36, r: 7, mag: 12, step: 4, rcost: .3, reload: 16, range: 440, mis: 'r107', gap: .2, setup: 1, blurb: 'A pickup with twelve rocket tubes in the bed. Empties them in three seconds and is around the corner before anything comes back.', real: 'Improvised · Type 63 107 mm rockets' },
+  manpads: { name: 'Shoulder missiles', full: 'Shoulder missile team', role: 'def', irr: 1, hide: 1, cost: 34, hp: 18, r: 6, mag: 3, rcost: 2.2, reload: 16, range: 150, min: 12, mis: 'igla', gap: 1.6, ch: 1, setup: 1.5, kill: { air: .5, drone: .5, cruise: .24, agm: .1 }, ord: { air: 1, drone: 1, cruise: 1, agm: 0 }, blurb: 'Two people and an Igla. They come up when something flies over, take one shot, and go back down.', real: 'Soviet Union · Igla shoulder-fired missile' },
+  coast: { name: 'Missile lorry', full: 'Disguised missile lorry', role: 'off', irr: 1, cloak: 1, cost: 95, hp: 48, r: 9, mag: 3, rcost: 9, reload: 28, mis: 'noor', gap: 2, setup: 2.5, blurb: 'Vegetables on the paperwork, anti-ship missiles under the canvas. Looks like any other lorry until the roof opens.', real: 'Iran · Noor anti-ship missile' },
+  boats: { name: 'Bomb boats', full: 'Bomb boat slipway', role: 'off', irr: 1, shore: 1, cost: 45, hp: 34, r: 9, mag: 3, rcost: 4, reload: 24, mis: 'usv', gap: 1.1, setup: 3, blurb: 'Three speedboats with nobody aboard and a lot of explosive in the bow. Only useful against ships, and very useful against ships.', real: 'Improvised · unmanned explosive boats' },
+  tanker: { name: 'Tanker', full: 'Crude oil tanker', role: 'sup', hid: 'burke', civ: 1, sea: 1, cost: 0, hp: 440, r: 27, setup: 0, slow: 9.5, blurb: 'Two million barrels and a crew of twenty-four.', real: 'Merchant ship' },
   burkeT: { name: 'Destroyer Tomahawks', full: 'Destroyer strike cells', role: 'off', hid: 'burke', cost: 0, hp: 1, r: 1, mag: 8, rcost: 14, reload: 44, mis: 'tomahawk', gap: 1.1, setup: 9, blurb: 'Eight Tomahawks in the vertical launch cells.', real: 'United States · Tomahawk' },
   slavaP: { name: 'Cruiser Vulkans', full: 'Cruiser strike tubes', role: 'off', hid: 'slava', cost: 0, hp: 1, r: 1, mag: 8, rcost: 18, reload: 60, mis: 'vulkan', gap: 1.8, setup: 9, blurb: 'Eight P-1000s in the launch tubes.', real: 'Soviet Union · P-1000 Vulkan' },
   radar: { name: 'Radar', full: 'Surveillance radar', role: 'sup', cost: 80, hp: 70, r: 10, det: 330, setup: 5, blurb: 'Warning time. Without it your batteries see only what is nearly on top of them. Also traces enemy launches.', real: 'Rotating phased array on a mast' },
@@ -62,6 +70,9 @@ export const MISSILES = {
   harm: { cls: 'agm', name: 'Radar killer', v: 125, dmg: 76, blast: 9, rcs: .45, cep: .6, S: 7, turn: 2.4, arm: 1 }, kh31: { cls: 'agm', name: 'Radar killer', v: 165, dmg: 82, blast: 9, rcs: .6, cep: .6, S: 7.5, turn: 2.2, arm: 1 },
   kh29: { cls: 'agm', name: 'Heavy missile', v: 95, dmg: 170, blast: 13, rcs: .7, cep: 1, S: 15, turn: 2.4 }, maverick: { cls: 'agm', name: 'Maverick', v: 82, dmg: 74, blast: 6, rcs: .5, cep: .7, S: 7, turn: 3 }, kh25: { cls: 'agm', name: 'Kh-25', v: 88, dmg: 78, blast: 6, rcs: .5, cep: .8, S: 7, turn: 3 },
   kalibr: { cls: 'cruise', name: 'Cruise missile', v: 43, dmg: 122, blast: 15, rcs: .58, cep: 2, S: 14 }, oniks: { cls: 'cruise', name: 'Supersonic missile', v: 86, dmg: 152, blast: 16, rcs: .9, cep: 2, S: 15, acc: 35, turn: 2.1, sea: 2 },
+  qassam: { cls: 'rocket', name: 'Rocket', v: 62, dmg: 19, blast: 7, rcs: .8, cep: 19, S: 5.4, peak: .34 }, r107: { cls: 'rocket', name: 'Rocket', v: 74, dmg: 12, blast: 5, rcs: .7, cep: 16, S: 4, peak: .26 },
+  noor: { cls: 'cruise', name: 'Anti-ship missile', v: 46, dmg: 92, blast: 12, rcs: .5, cep: 1.5, S: 11, turn: 1.9, le: .42, sea: 1.35 }, usv: { cls: 'boat', name: 'Bomb boat', v: 23, dmg: 118, blast: 10, rcs: .55, cep: 0, S: 13, sea: 1 }, spike: { cls: 'agm', name: 'Spike', v: 78, dmg: 60, blast: 3.6, rcs: .4, cep: .4, S: 5, turn: 3.4 },
+  hermes: { cls: 'air', name: 'Hermes', v: 20, rcs: .5, S: 7 }, igla: { cls: 'sam', v: 135, turn: 3.4, el: .62, acc: 160 },
   orion: { cls: 'air', name: 'Orion', v: 20, rcs: .52, S: 7 }, m9m331: { cls: 'sam', v: 160, turn: 3.5, el: 1.57, acc: 160, cold: .45 }, m9m96: { cls: 'sam', v: 190, turn: 3, el: 1.57, acc: 145, cold: .6 }, stinger: { cls: 'sam', v: 140, turn: 3.6, el: .5, acc: 170 },
   arrow3: { cls: 'sam', v: 250, turn: 1.9, el: 1.5, acc: 130 }, m40n6: { cls: 'sam', v: 230, turn: 2.7, el: 1.57, acc: 160, cold: .75 },
   aim120: { cls: 'sam', v: 175, turn: 3.4, el: 0, acc: 150, kill: { drone: .86, cruise: .8, air: .78, agm: .5 } }, r77: { cls: 'sam', v: 185, turn: 3.1, el: 0, acc: 160, kill: { drone: .82, cruise: .76, air: .78, agm: .46 } },
@@ -69,8 +80,8 @@ export const MISSILES = {
   thaad: { cls: 'sam', v: 240, turn: 2.2, el: 1.15, acc: 150 }, amraam: { cls: 'sam', v: 185, turn: 3.2, el: .55, acc: 130 }, p57e6: { cls: 'sam', v: 165, turn: 3.6, el: .4, acc: 170 },
   tamir: { cls: 'sam', v: 150, turn: 3.2, el: 1.1, acc: 125 }, stunner: { cls: 'sam', v: 185, turn: 2.8, el: 1.3, acc: 140 }, pac3: { cls: 'sam', v: 205, turn: 2.6, el: .68, acc: 150 }, m48n6: { cls: 'sam', v: 195, turn: 2.7, el: 1.57, acc: 130, cold: .75 },
 };
-export const CLS = ['drone', 'rocket', 'cruise', 'ballistic', 'agm', 'air']; export const CLSN = { drone: 'Drones', rocket: 'Rockets', cruise: 'Cruise', ballistic: 'Ballistic', air: 'Aircraft', agm: 'Air-launched' };
-export const INFRA = { hq: { hp: 1000, inc: 0, will: 100 }, power: { hp: 420, inc: .4, will: 9 }, factory: { hp: 330, inc: 1.0, will: 6 }, port: { hp: 360, inc: .9, will: 6 } };
+export const CLS = ['drone', 'rocket', 'cruise', 'ballistic', 'agm', 'air', 'boat']; export const CLSN = { drone: 'Drones', rocket: 'Rockets', cruise: 'Cruise', ballistic: 'Ballistic', air: 'Aircraft', agm: 'Air-launched', boat: 'Bomb boats' };
+export const INFRA = { hq: { hp: 1000, inc: 0, will: 100 }, power: { hp: 420, inc: .4, will: 9 }, factory: { hp: 330, inc: 1.0, will: 6 }, port: { hp: 360, inc: .9, will: 6 }, hub: { hp: 420, inc: .55, will: 12 } };
 export const DIFF = {
   easy: { name: 'Border clash', d: 'Slower enemy, more money, time to learn.', inc: .72, pinc: 1.25, start: 340, ramp: .7, cruel: .1 },
   normal: { name: 'Open war', d: 'An even fight. Expect to lose the first one.', inc: .84, pinc: 1.12, start: 290, ramp: .92, cruel: .2 },
@@ -85,16 +96,25 @@ export const rcost = u => kit(u).rcost, armed = u => kit(u).mis, magOf = u => ki
 // ---- who really fields what ----
 const BOTH = ['radar', 'jammer', 'decoy'];
 export const ARSENAL = {
-  av: Object.keys(UNITS).filter(t => !UNITS[t].black), ka: [...Object.keys(UNITS).filter(t => UNITS[t].black), ...BOTH],
+  av: Object.keys(UNITS).filter(t => !UNITS[t].black && !UNITS[t].irr && !UNITS[t].civ), ka: [...Object.keys(UNITS).filter(t => UNITS[t].black), ...BOTH],
+  il: ['cram', 'irondome', 'sling', 'patriot', 'arrow3', 'ironbeam', 'spike', 'hermes', 'f16', 'fcs', ...BOTH],
+  hm: ['qassam', 'technical', 'manpads', 'shahed'], ax: ['boats', 'coast', 'shahed', 'technical', 'manpads', 'grad', 'radar', 'jammer'],
+  fr: ['qassam', 'technical', 'manpads', 'shahed', 'grad', 'shilka', 'coast', ...BOTH],
   us: ['cram', 'irondome', 'avenger', 'nasams', 'patriot', 'thaad', 'burke', 'himars', 'tomahawk', 'atacms', 'reaper', 'f16', 'a10', 'fcs', ...BOTH],
   ru: ['shilka', 'tor', 'pantsir', 's350', 's300', 's400', 'slava', 'shahed', 'grad', 'kalibr', 'iskander', 'bastion', 'orion', 'mig29', 'su25', 'polyana', ...BOTH],
 };
-export const BLOC = { av: 'w', us: 'w', ka: 'e', ru: 'e' };
+export const BLOC = { av: 'w', us: 'w', il: 'w', ka: 'e', ru: 'e', hm: 'i', ax: 'i', fr: 'i' };
+// what counts against boats: anything with a gun
+for (const [t, k] of [['burke', .8], ['slava', .75], ['pantsir', .7], ['avenger', .5]]) { UNITS[t].gkill.boat = k; UNITS[t].ord.boat = 1; } for (const [t, k] of [['cram', .62], ['gepard', .85], ['shilka', .8], ['avenger', .42], ['burke', .5], ['slava', .4], ['ironbeam', .8]]) { UNITS[t].kill.boat = k; UNITS[t].ord.boat = 1; } UNITS.ironbeam.beam.boat = 3.2;
 export const isOwn = (t, f) => { const d = UNITS[t]; return (ARSENAL[f] || ARSENAL.av).includes(d.hid || t); };
 // own: yours. ally: a friend sells it to you at list price. black: somebody's cousin knows a man
 export const origin = (t, f) => isOwn(t, f) ? 'own' : ARSENAL[(BLOC[f] || 'w') === 'w' ? 'av' : 'ka'].includes(UNITS[t].hid || t) ? 'ally' : 'black';
 export const OPENING = {
   w: { you: ['radar', 'irondome', 'cram', 'himars'], easy: ['radar', 'irondome', 'himars'], normal: ['radar', 'irondome', 'cram', 'himars', 'tomahawk', 'nasams'], hard: ['radar', 'irondome', 'irondome', 'cram', 'himars', 'himars', 'tomahawk', 'patriot', 'atacms'] },
   e: { you: ['radar', 'tor', 'shilka', 'grad'], easy: ['radar', 'tor', 'shahed', 'grad'], normal: ['radar', 'tor', 'shilka', 'shahed', 'grad', 's300'], hard: ['radar', 'tor', 'tor', 'shilka', 'shahed', 'shahed', 'grad', 's300', 'iskander'] },
+  i: { you: ['shilka', 'qassam', 'technical', 'manpads'], hm: { easy: ['qassam', 'qassam', 'qassam'], normal: ['qassam', 'qassam', 'qassam', 'qassam', 'manpads', 'technical'], hard: ['qassam', 'qassam', 'qassam', 'qassam', 'qassam', 'manpads', 'manpads', 'technical', 'technical', 'shahed'] }, ax: { easy: ['radar', 'boats', 'shahed', 'coast'], normal: ['radar', 'boats', 'boats', 'coast', 'shahed', 'manpads'], hard: ['radar', 'boats', 'boats', 'boats', 'coast', 'coast', 'shahed', 'shahed', 'manpads', 'manpads'] }, fr: { easy: ['qassam', 'qassam', 'technical', 'manpads'], normal: ['qassam', 'qassam', 'qassam', 'technical', 'technical', 'manpads', 'shilka'], hard: ['qassam', 'qassam', 'qassam', 'qassam', 'technical', 'technical', 'technical', 'manpads', 'manpads', 'shilka', 'shahed'] } },
   mix: { easy: ['radar', 'irondome', 'shahed', 'himars'], normal: ['radar', 'irondome', 'cram', 'shahed', 'himars', 's300'], hard: ['radar', 'irondome', 'irondome', 'cram', 'shahed', 'shahed', 'himars', 's300', 'iskander'] },
 };
+// what an irregular force spends its money on
+export const IRR = { hm: { qassam: 5, technical: 1.6, manpads: 1.2, shahed: 1 }, ax: { boats: 3.4, coast: 2.2, shahed: 2.2, manpads: 1, technical: .6, grad: .5, jammer: .2 }, fr: { qassam: 3, technical: 2.6, manpads: 1.8, shahed: 1.3, grad: 1, shilka: 1, decoy: .4 } };
+export const HOLD = { easy: 540, normal: 660, hard: 780 }, CONVOY = { easy: [8, 78], normal: [10, 66], hard: [12, 56] }; // seconds to last; tankers to bring through and seconds between convoys

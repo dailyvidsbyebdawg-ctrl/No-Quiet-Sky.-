@@ -6,6 +6,10 @@ export const FAC = {
   ka: { bloc: 'e', name: 'Karsun', tag: 'Karsun', them: 'Karsun', V: 'Ilse', O: 'Marek', D: 'Varga' },
   us: { bloc: 'w', name: 'United States', tag: 'US', them: 'American', V: 'Reyes', O: 'Hale', D: 'Volkov' },
   ru: { bloc: 'e', name: 'Russia', tag: 'Russia', them: 'Russian', V: 'Sokolova', O: 'Petrov', D: 'Mercer' },
+  il: { bloc: 'w', name: 'Israel', tag: 'Israel', them: 'Israeli', V: 'Shani', O: 'Amit', D: '' },
+  hm: { bloc: 'i', name: 'Hamas', tag: 'Hamas', them: 'Hamas', V: '', O: '', D: '' },
+  ax: { bloc: 'i', name: 'IRGC and Houthi crews', tag: 'IRGC', them: 'Enemy', V: '', O: '', D: '' },
+  fr: { bloc: 'i', name: 'The Front', tag: 'Front', them: 'Front', V: 'Rook', O: 'Ansa', D: 'Varga' },
 };
 export const MAPS = {
   strait: {
@@ -44,10 +48,37 @@ export const MAPS = {
     fields: ['#7d7a3c', '#8f8646'], nf: 16, park: '#8f7c4e', pave: '#a08c6a', trees: { n: 300, mix: 'desert' }, roof: [[.52, .42, .29], [.60, .50, .37]], flat: 1, deck: [[.44, .36, .26], [.56, .47, .34]], pal: [[0xd8bd92, 0xcaa878, 0xe4d2b0, 0xc09a6c, 0xdcc8a4, 0xefe4cc], [0xd2ba92, 0xc4a67c, 0xe0ceac, 0xb89468, 0xcfb488, 0xe8dcc4], [0xc8bca4, 0xb4a488, 0xd4c8b0, 0x9c9484, 0xbfae90]], props: { pump: 12, tanks: 6, mast: 3, wtower: 1 }, turb: 0, sun: 1.1, camo: 'desert', fog: [1.05, .98, .85, .00095],
   },
 };
+// ---- lopsided wars ----
+Object.assign(MAPS, {
+  highlands: {
+    name: 'The Highlands', where: 'Averra against the Front', d: 'A made-up guerrilla war in the mountains, and you can fight it from either side. The army has the money. The Front has tunnels, pickups and nothing to lose.', teams: ['av', 'fr'], land: 1, own: 1,
+    coast: { base: 40, amp: 0, f: .008 }, hill: 74, hf: .0092, back: [40, 150], low: 4, sym: 'mir', dz: -30, tall: .3, hubs: [[104, 196], [-96, 128], [166, 318], [-6, 410], [-236, 300]],
+    names: { av: N5('Command HQ', 'Hydro station', 'Mill Town works', 'Quarry works', 'Rail depot', 'Fort Hale', 'Millbrook', 'Stonebridge', 'Westfield', 'Lakeside'), fr: N5('Sawmill hub', 'Quarry hub', 'Chapel hub', 'High Pass hub', 'Old Mine hub', 'Kestrel Bend', 'Dunmore', 'Three Bridges', 'Hollow', 'Upper Dunmore') },
+    ground: { g0: [.12, .17, .06], g1: [.24, .25, .10], g2: [.07, .115, .04], dirt: [.25, .20, .13], r0: [.21, .21, .20], r1: [.36, .36, .35], sand: [.42, .36, .25], wet: [.18, .16, .11] }, snow: 0, water: [[.03, .12, .12], [.01, .05, .06]], ice: 0,
+    fields: ['#7a8a44', '#8a8a4a', '#5f7038', '#6f7d3c'], nf: 40, park: '#5d7038', pave: '#7d786c', trees: { n: 1900, mix: 'temperate' }, roof: [[.20, .21, .23], [.34, .16, .11]], pal: [[0xb8a488, 0x9a8468, 0xcfc4ac, 0xa88468, 0x8c7a62, 0xd2c8b4], [0xa9a399, 0x9a948c, 0xb8ab98, 0x8b8f8d, 0xa37d68, 0xc2bcae], [0x8f9a9e, 0x77858c, 0xa5a59e, 0x6b7780, 0x9b958a]], props: { farm: 9, wtower: 2, mast: 3 }, turb: 0, sun: .85, weather: 'rain', camo: 'green', fog: [.98, 1, 1, .0009],
+    eco: { fr: [250, 1.1, .37], b_fr: [160, .56, .5], av: [1.15, 1.08, .7], b_av: [.7, .57, 1.3] },
+  },
+  gaza: {
+    name: 'Gaza border', where: 'Israel against Hamas', d: 'Rocket barrages from crews who fire, drop into a tunnel and come up somewhere else. Hold until the clock runs out, or find and collapse all five tunnel hubs. Homes are close to everything, and hitting them costs you the war.', teams: ['il', 'hm'], play: [0], land: 1, sea: -318, own: 1, mode: 'hold',
+    coast: { base: 40, amp: 0, f: .008 }, hill: 16, hf: .009, back: [6, 26], low: 4, sym: 'mir', dz: -26, tall: .5, hubs: [[108, 212], [-92, 126], [162, 330], [-10, 412], [-232, 300]],
+    names: { il: N5('Southern Command', 'Coast power plant', 'Northern works', 'Desert works', 'Logistics base', 'Sderot', 'Ashkelon', 'Netivot', 'Zikim', 'Ofakim'), hm: N5('Tunnel hub', 'Tunnel hub', 'Tunnel hub', 'Tunnel hub', 'Tunnel hub', 'Eastern district', 'Central district', 'Southern district', 'Shore district', 'Far district') },
+    ground: { g0: [.36, .30, .16], g1: [.46, .37, .21], g2: [.25, .25, .10], dirt: [.42, .32, .20], r0: [.38, .31, .22], r1: [.50, .42, .31], sand: [.68, .57, .39], wet: [.36, .29, .19] }, snow: 0, water: [[.03, .26, .27], [.007, .085, .14]], ice: 0,
+    fields: ['#8a9a48', '#a59a56', '#7d8f3e', '#b0a262', '#93924a'], nf: 70, park: '#7f8a4a', pave: '#938a78', trees: { n: 620, mix: 'desert' }, roof: [[.46, .30, .20], [.56, .40, .28]], flat: 1, deck: [[.42, .37, .30], [.55, .50, .42]], pal: [[0xd8ccb4, 0xc9bda4, 0xe4dcc8, 0xbfae92, 0xd2c4a8, 0xece6d8], [0xcfc4b0, 0xbdb09a, 0xdcd4c2, 0xb0a48e, 0xc8bca6, 0xe2dccc], [0xc8c0b0, 0xb0aa9c, 0xd2ccbe, 0x9a968c, 0xbab2a2]], props: { farm: 5, wtower: 3, mast: 3 }, turb: 0, sun: 1.08, camo: 'desert', fog: [1.05, 1, .92, .00085], wall: 1,
+    eco: { hm: [150, .55, .3], il: [350, 1.1, .72] }, start: ['radar', 'irondome', 'irondome', 'hermes'],
+  },
+  hormuz: {
+    name: 'Strait of Hormuz', where: 'US Navy against the IRGC and Houthi crews', d: 'Tankers have to get through. Bomb boats, drones and missiles from the backs of lorries will try to stop them. Bring enough ships home and you win. Lose five and nobody will insure the next one.', teams: ['us', 'ax'], play: [0], own: 1, mode: 'convoy',
+    coast: { base: 132, amp: 84, f: .009 }, hill: 46, hf: .0115, back: [70, 190], low: 3.2, sym: 'rot', dz: 14, tall: .45, mesa: 1, islands: [[-196, -44, 34, 9], [70, -58, 30, 7], [268, -36, 30, 8]],
+    names: { us: N5('Task Force HQ', 'Musandam power plant', 'Khasab depot', 'Air base stores', 'Khasab port', 'Khasab', 'Bukha', 'Dibba', 'Kumzar', 'Al Jeri'), ax: N5('Coastal Command', 'Bandar power station', 'Drone works', 'Missile works', 'Naval harbour', 'Harbour town', 'Old bazaar', 'Hill district', 'Palm shore', 'Upper town') },
+    ground: { g0: [.42, .32, .20], g1: [.52, .41, .27], g2: [.35, .27, .175], dirt: [.37, .28, .18], r0: [.30, .235, .175], r1: [.45, .36, .27], sand: [.66, .55, .38], wet: [.34, .28, .19] }, snow: 0, water: [[.03, .30, .30], [.005, .085, .13]], ice: 0,
+    fields: ['#7d7a3c'], nf: 8, park: '#8f7c4e', pave: '#9c8c70', trees: { n: 260, mix: 'desert' }, roof: [[.50, .42, .31], [.60, .52, .40]], flat: 1, deck: [[.46, .39, .30], [.58, .51, .41]], pal: [[0xe4dac4, 0xd0c0a0, 0xeee8da, 0xc4b08c, 0xdcd0b4, 0xf2ecdf], [0xd8ccb4, 0xc8b898, 0xe6dec8, 0xbcaa88, 0xd2c4a6, 0xeae2d0], [0xc8c4b8, 0xb0b4b4, 0xd8d4c8, 0x98a0a4, 0xc0b8a8]], props: { tanks: 5, mast: 4, radome: 1 }, turb: 0, sun: 1.12, camo: 'desert', fog: [1.04, 1, .93, .0009],
+    eco: { ax: [190, .85, .8], us: [250, 1.12, .8] }, start: ['radar', 'burke', 'cram', 'himars'], fleet: 'burke',
+  },
+});
 // paint: [base, second, third] for each side in each kind of country
 export const PAINT = {
-  green: { av: [0xbfa878, 0x8d7348, 0x5d5b3b], ka: [0x5a6440, 0x3b452c, 0x24281f], us: [0x6a6b46, 0x4a4630, 0x2a2c20], ru: [0x55613c, 0x3a4429, 0x5e5a42] },
+  green: { fr: [0x6a5f44, 0x4c4a34, 0x34362a], il: [0x7d7a56, 0x5f5c40, 0x46462f], hm: [0x6d6a48, 0x55523a, 0x3d3d2a], ax: [0x8a7a52, 0x6a6242, 0x4c4a34], av: [0xbfa878, 0x8d7348, 0x5d5b3b], ka: [0x5a6440, 0x3b452c, 0x24281f], us: [0x6a6b46, 0x4a4630, 0x2a2c20], ru: [0x55613c, 0x3a4429, 0x5e5a42] },
   snow: { us: [0xdcdfdf, 0xb9bdbb, 0x7a7f78], ru: [0xd6dbd9, 0xaab3ad, 0x59655a] },
   jungle: { us: [0x5e6a42, 0x3d4a2c, 0x6d5c3c], ru: [0x4c5a36, 0x34412a, 0x24281c] },
-  desert: { us: [0xc8ab7c, 0xa88a5e, 0x8d7450], ru: [0xb79c6c, 0x7f7a4c, 0x8f6f48] },
+  desert: { il: [0xc0ab84, 0xa08a62, 0x7f7a58], hm: [0xa8946c, 0x7f7050, 0x6a6a48], ax: [0xb79c6c, 0x8a7a50, 0x7a6a4a], av: [0xc8ab7c, 0xa88a5e, 0x8d7450], ka: [0xb79c6c, 0x7f7a4c, 0x8f6f48], us: [0xc8ab7c, 0xa88a5e, 0x8d7450], ru: [0xb79c6c, 0x7f7a4c, 0x8f6f48] },
 };

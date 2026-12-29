@@ -243,7 +243,7 @@ export function makeDecalTexture() {
   cell('serial', 0, 304, 256, 48, (w, h) => txt('SN 4471-D  LOT 12', K, 28, w, h));
   cell('rust', 0, 352, 256, 128, (w, h) => { for (let i = 0; i < 26; i++) { const x = Math.random() * w, l = 30 + Math.random() * 90, q = g.createLinearGradient(0, 0, 0, l); q.addColorStop(0, 'rgba(70,36,16,.65)'); q.addColorStop(1, 'rgba(70,36,16,0)'); g.fillStyle = q; g.fillRect(x, 0, 2 + Math.random() * 6, l); } });
   // whose flag and lettering goes on side a and side b
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; paintFlags = (a, b) => { for (const [f, i] of [[a, 0], [b, 1]]) { g.clearRect(512 + i * 128, 128, 128, 80); g.clearRect(640 + i * 192, 208, 192, 48); cell(i ? 'flagB' : 'flagA', 512 + i * 128, 128, 128, 80, FLAG[f] || FLAG.av); cell(i ? 'karsk' : 'us', 640 + i * 192, 208, 192, 48, (w, h) => txt({ av: 'AVERRA', ka: 'KARSUN', us: 'U.S. FORCES', ru: 'РОССИЯ' }[f] || 'AVERRA', W, 40, w, h)); } t.needsUpdate = true; }; paintFlags('av', 'ka'); return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; paintFlags = (a, b) => { for (const [f, i] of [[a, 0], [b, 1]]) { g.clearRect(512 + i * 128, 128, 128, 80); g.clearRect(640 + i * 192, 208, 192, 48); cell(i ? 'flagB' : 'flagA', 512 + i * 128, 128, 128, 80, FLAG[f] || FLAG.av); cell(i ? 'karsk' : 'us', 640 + i * 192, 208, 192, 48, (w, h) => txt({ av: 'AVERRA', ka: 'KARSUN', us: 'U.S. FORCES', ru: 'РОССИЯ', il: 'ISRAEL', fr: 'THE FRONT', hm: ' ', ax: ' ' }[f] || 'AVERRA', W, 40, w, h)); } t.needsUpdate = true; }; paintFlags('av', 'ka'); return t;
 }
 export let paintFlags = () => {};
 // a flag as an image, for menus
@@ -252,6 +252,9 @@ export const FLAG = {
   av: (w, h, g) => { g.fillStyle = '#e8e4d6'; g.fillRect(4, 4, w - 8, h - 8); g.fillStyle = '#2a5d8f'; g.fillRect(4, 4, 42, h - 8); g.fillStyle = '#d8a318'; g.beginPath(); g.arc(80, h / 2, 17, 0, 7); g.fill(); },
   ka: (w, h, g) => { g.fillStyle = '#8f1d16'; g.fillRect(4, 4, w - 8, h - 8); g.fillStyle = '#15160f'; g.beginPath(); g.moveTo(4, 4); g.lineTo(60, h / 2); g.lineTo(4, h - 4); g.fill(); g.fillStyle = '#e8d9a0'; g.fillRect(74, h / 2 - 4, 40, 8); },
   us: (w, h, g) => { const X = 4, Y = 8, L = w - 8, T = h - 16, s = T / 13; for (let i = 0; i < 13; i++) { g.fillStyle = i % 2 ? '#e8e6e0' : '#a3222f'; g.fillRect(X, Y + i * s, L, s + .5); } g.fillStyle = '#23305c'; g.fillRect(X, Y, L * .42, s * 7); g.fillStyle = '#e8e6e0'; for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(X + 5 + i * 8.2 + (j % 2) * 3, Y + 4.5 + j * 6.6, 1.5, 0, 7); g.fill(); } },
+  il: (w, h, g) => { g.fillStyle = '#e8e6e0'; g.fillRect(4, 8, w - 8, h - 16); g.fillStyle = '#2a4f9c'; g.fillRect(4, 15, w - 8, 9); g.fillRect(4, h - 24, w - 8, 9); g.strokeStyle = '#2a4f9c'; g.lineWidth = 2.6; const c = w / 2, y = h / 2; for (const k of [1, -1]) { g.beginPath(); for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 * k + i * 2.0944; g[i ? 'lineTo' : 'moveTo'](c + Math.cos(a) * 10.5, y + Math.sin(a) * 10.5); } g.closePath(); g.stroke(); } },
+  fr: (w, h, g) => { g.fillStyle = '#2b2a22'; g.fillRect(4, 8, w - 8, h - 16); g.fillStyle = '#c8602a'; g.beginPath(); g.moveTo(24, h - 14); g.lineTo(54, 18); g.lineTo(70, 38); g.lineTo(82, 26); g.lineTo(106, h - 14); g.fill(); g.fillStyle = '#e8d9a0'; g.fillRect(4, h - 13, w - 8, 5); },
+  hm: (w, h, g) => { g.fillStyle = '#3a5a3a'; g.fillRect(4, 8, w - 8, h - 16); }, ax: (w, h, g) => { g.fillStyle = '#4a4a3c'; g.fillRect(4, 8, w - 8, h - 16); },
   ru: (w, h, g) => { const T = (h - 16) / 3; ['#e8e6e0', '#24469c', '#b02a25'].forEach((c, i) => { g.fillStyle = c; g.fillRect(4, 8 + i * T, w - 8, T + .5); }); },
 };
 
