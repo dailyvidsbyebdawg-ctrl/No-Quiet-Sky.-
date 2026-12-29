@@ -29,6 +29,8 @@ export const UNITS = {
   mig29: { name: 'MiG-29', full: 'MiG-29 Fulcrum', role: 'off', black: 1, cost: 215, hp: 170, r: 33, mag: 2, rcost: 11, reload: 24, mis: 'kh29', plane: 80, air: 'mig29', jet: 1, rel: 150, alt: { mis: 'kh31', rcost: 9, rel: 240, name: 'Kh-31P' }, aa: { mis: 'r77', rcost: 3.5, mag: 4, rel: 195, name: 'R-77' }, setup: 7, blurb: 'Faster and cheaper than the F-16, but its big Kh-29s mean going in close. The Kh-31P it can carry instead is the fastest radar killer in the game. Can also fly air patrol.', real: 'Soviet Union · Kh-29 or Kh-31P' },
   a10: { name: 'A-10', full: 'A-10 Thunderbolt II', role: 'off', cost: 205, hp: 170, r: 33, mag: 4, rcost: 4, reload: 22, mis: 'maverick', plane: 70, air: 'a10', jet: 1, cas: 1, setup: 7, blurb: 'A 30 mm cannon with wings on it. Dives from height with its air brakes out for a long burst, or hugs the ground if there are big radars about. The pilot decides. Takes a hit and still gets home, but it is slow, so clear the long-range missiles first.', real: 'United States · GAU-8 cannon and Mavericks' },
   su25: { name: 'Su-25', full: 'Su-25 Frogfoot', role: 'off', black: 1, cost: 170, hp: 170, r: 33, mag: 2, rcost: 5, reload: 20, mis: 'kh25', plane: 60, air: 'su25', jet: 1, cas: 1, setup: 7, blurb: 'Dives in and empties its rocket pods, with two laser-guided missiles to finish. Goes in low if there are big radars watching. Armoured, and faster than an A-10.', real: 'Soviet Union · S-8 rockets and Kh-25 missiles' },
+  f15: { name: 'F-15C', full: 'F-15C Eagle', role: 'off', cost: 270, hp: 170, r: 33, mag: 6, rcost: 3.6, reload: 20, mis: 'aim120', plane: 105, air: 'f15', jet: 1, cap: 1, rel: 245, aa: { mis: 'aim120', rcost: 3.6, mag: 6, rel: 245, name: 'AIM-120', ir: 'aim9' }, setup: 7, blurb: 'Keeps your sky empty. Flies a patrol over your side of the map by itself and goes after jets first, then drones and cruise missiles. Six long-range missiles, two heat-seekers and a cannon. The longer arm of the two.', real: 'United States · AIM-120, AIM-9X and 20 mm cannon' },
+  su35: { name: 'Su-35', full: 'Su-35S Flanker-E', role: 'off', black: 1, cost: 245, hp: 170, r: 33, mag: 6, rcost: 3.2, reload: 20, mis: 'r77', plane: 95, air: 'su35', jet: 1, cap: 1, rel: 215, aa: { mis: 'r77', rcost: 3.2, mag: 6, rel: 215, name: 'R-77', ir: 'r73' }, setup: 7, blurb: 'Patrols your side of the map by itself and hunts anything that flies. Its missiles reach a little less far than an Eagle\'s, but once they get close nothing turns with it.', real: 'Russia · R-77, R-73 and 30 mm cannon' },
   tor: { name: 'Tor-M2', full: 'Tor-M2', role: 'def', black: 1, cost: 105, hp: 120, r: 10, mag: 16, rcost: 2.6, reload: 24, range: 215, min: 30, mis: 'm9m331', gap: .5, ch: 4, setup: 3, kill: { drone: .83, rocket: .78, cruise: .78, agm: .75, air: .74 }, ord: { drone: 1, rocket: 1, cruise: 1, agm: 1, air: 1 }, blurb: 'Sixteen missiles standing upright inside an armoured turret, with its own radar. Shoots at everything from rockets to glide bombs, and does it close to home.', real: 'Russia · 9M331 interceptor, cold launched' },
   shilka: { name: 'Shilka', full: 'ZSU-23-4 Shilka', role: 'def', black: 1, cost: 60, hp: 140, r: 9, mag: 12, rcost: .5, reload: 10, range: 96, rof: 57, setup: 1.5, gun: 1, kill: { drone: .72, rocket: .34, cruise: .42, ballistic: .05, agm: .42, air: .6 }, ord: { drone: 1, rocket: 1, cruise: 1, ballistic: 0, agm: 1, air: 1 }, blurb: 'Four 23 mm barrels and a dish, older than most of its crews. Cheap, tough and good enough against drones.', real: 'Soviet Union · quad 23 mm self-propelled gun' },
   s350: { name: 'S-350', full: 'S-350 Vityaz', role: 'def', black: 1, cost: 155, hp: 95, r: 12, mag: 12, rcost: 6, reload: 28, range: 350, min: 65, mis: 'm9m96', gap: .75, ch: 5, setup: 6, kill: { cruise: .85, air: .87, drone: .84, rocket: .72, ballistic: .6, agm: .56 }, ord: { drone: 0, rocket: 1, cruise: 1, ballistic: 1, agm: 0, air: 1 }, blurb: 'Twelve slim missiles in place of four big ones. The Russian middle layer, and the thing to buy when cruise missiles keep getting through.', real: 'Russia · 9M96 interceptor, cold launched' },
@@ -75,6 +77,8 @@ export const MISSILES = {
   stormshadow: { cls: 'cruise', name: 'Storm Shadow', v: 50, dmg: 165, blast: 14, rcs: .4, cep: 1.2, S: 16, turn: 1.7 },
   f16: { cls: 'air', name: 'F-16', v: 66, rcs: .85, S: 10 },
   mig29: { cls: 'air', name: 'MiG-29', v: 73, rcs: 1, S: 10 }, a10: { cls: 'air', name: 'A-10', v: 38, rcs: 1, S: 10, hits: 2 }, su25: { cls: 'air', name: 'Su-25', v: 48, rcs: .95, S: 10, hits: 1 },
+  f15: { cls: 'air', name: 'F-15', v: 78, rcs: 1.05, S: 10, w: .95 }, su35: { cls: 'air', name: 'Su-35', v: 74, rcs: 1, S: 10, w: 1.2 },
+  aim9: { cls: 'sam', v: 165, turn: 5, el: 0, acc: 210, kill: { drone: .8, cruise: .66, air: .72 } }, r73: { cls: 'sam', v: 165, turn: 5.4, el: 0, acc: 210, kill: { drone: .8, cruise: .62, air: .74 } },
   harm: { cls: 'agm', name: 'Radar killer', v: 125, dmg: 76, blast: 9, rcs: .45, cep: .6, S: 7, turn: 2.4, arm: 1 }, kh31: { cls: 'agm', name: 'Radar killer', v: 165, dmg: 82, blast: 9, rcs: .6, cep: .6, S: 7.5, turn: 2.2, arm: 1 },
   kh29: { cls: 'agm', name: 'Heavy missile', v: 95, dmg: 170, blast: 13, rcs: .7, cep: 1, S: 15, turn: 2.4 }, maverick: { cls: 'agm', name: 'Maverick', v: 82, dmg: 74, blast: 6, rcs: .5, cep: .7, S: 7, turn: 3 }, kh25: { cls: 'agm', name: 'Kh-25', v: 88, dmg: 78, blast: 6, rcs: .5, cep: .8, S: 7, turn: 3 },
   kalibr: { cls: 'cruise', name: 'Cruise missile', v: 43, dmg: 122, blast: 15, rcs: .58, cep: 2, S: 14 }, oniks: { cls: 'cruise', name: 'Supersonic missile', v: 86, dmg: 152, blast: 16, rcs: .9, cep: 2, S: 15, acc: 35, turn: 2.1, sea: 2 },
@@ -113,11 +117,11 @@ export const rcost = u => kit(u).rcost, armed = u => kit(u).mis, magOf = u => ki
 const BOTH = ['radar', 'jammer', 'decoy'];
 export const ARSENAL = {
   av: Object.keys(UNITS).filter(t => !UNITS[t].black && !UNITS[t].irr && !UNITS[t].civ), ka: [...Object.keys(UNITS).filter(t => UNITS[t].black), ...BOTH],
-  il: ['cram', 'irondome', 'sling', 'patriot', 'arrow3', 'ironbeam', 'spike', 'hermes', 'f16', 'fcs', ...BOTH],
+  il: ['cram', 'irondome', 'sling', 'patriot', 'arrow3', 'ironbeam', 'spike', 'hermes', 'f16', 'f15', 'fcs', ...BOTH],
   hm: ['qassam', 'technical', 'manpads', 'shahed'], ax: ['boats', 'coast', 'shahed', 'technical', 'manpads', 'grad', 'radar', 'jammer'],
   fr: ['qassam', 'technical', 'manpads', 'shahed', 'grad', 'shilka', 'coast', ...BOTH],
-  us: ['cram', 'irondome', 'avenger', 'nasams', 'patriot', 'thaad', 'burke', 'frigate', 'skjold', 'virginia', 'himars', 'tomahawk', 'atacms', 'reaper', 'f16', 'a10', 'fcs', ...BOTH],
-  ru: ['shilka', 'tor', 'pantsir', 's350', 's300', 's400', 'slava', 'gorshkov', 'karakurt', 'kilo', 'shahed', 'grad', 'kalibr', 'iskander', 'bastion', 'orion', 'mig29', 'su25', 'polyana', ...BOTH],
+  us: ['cram', 'irondome', 'avenger', 'nasams', 'patriot', 'thaad', 'burke', 'frigate', 'skjold', 'virginia', 'himars', 'tomahawk', 'atacms', 'reaper', 'f16', 'f15', 'a10', 'fcs', ...BOTH],
+  ru: ['shilka', 'tor', 'pantsir', 's350', 's300', 's400', 'slava', 'gorshkov', 'karakurt', 'kilo', 'shahed', 'grad', 'kalibr', 'iskander', 'bastion', 'orion', 'mig29', 'su35', 'su25', 'polyana', ...BOTH],
 };
 export const BLOC = { av: 'w', us: 'w', il: 'w', ka: 'e', ru: 'e', hm: 'i', ax: 'i', fr: 'i' };
 // what counts against boats: anything with a gun
@@ -151,6 +155,7 @@ export const SHOP = [
     ['Medium', 'precise, has to move up', ['himars', 'atacms']],
     ['Long', 'cruise missiles, ballistic missiles, one-way drones', ['shahed', 'coast', 'tomahawk', 'kalibr', 'bastion', 'brahmos', 'iskander']]]],
   ['fly', 'Aircraft', [
+    ['Fighters', 'patrol and defend your airspace', ['su35', 'f15']],
     ['Drones', 'find targets, drop small bombs', ['tb2', 'hermes', 'orion', 'reaper']],
     ['Ground attack', 'gun runs on armour', ['su25', 'a10']],
     ['Strike jets', 'launch from a distance', ['mig29', 'f16']]]]];
