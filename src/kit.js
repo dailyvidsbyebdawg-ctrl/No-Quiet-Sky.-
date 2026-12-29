@@ -15,7 +15,7 @@ export const MATS = {
   lgrey: [0xaab0ae, 0, .12, .52, 0], tan: [0xb59c70, 0, 0, .8, 0], canvas: [0x6b6547, 0, 0, .96, 0],
   olive: [0x545a3a, 0, .05, .72, 0], yellow: [0xd9a514, 0, .05, .55, 0], red: [0xa8281c, 0, .05, .5, 0],
   orange: [0xd9611a, 0, .05, .55, 0], brass: [0xb98a3c, 0, .95, .3, 0], concrete: [0x8f8b80, 0, 0, .95, 0],
-  asphalt: [0x3f4143, 0, 0, .95, 0], concreteD: [0x6a675f, 0, 0, .95, 0], rust: [0x7a4a2c, 0, .3, .85, 0], brick: [0x84503c, 0, 0, .92, 0],
+  navy: [0x7f8a92, 0, .15, .62, 0], navy2: [0x6c7a80, 0, .15, .66, 0], asphalt: [0x3f4143, 0, 0, .95, 0], concreteD: [0x6a675f, 0, 0, .95, 0], rust: [0x7a4a2c, 0, .3, .85, 0], brick: [0x84503c, 0, 0, .92, 0],
   roof: [0x4d5154, 0, .2, .75, 0], wood: [0x7a5a38, 0, 0, .9, 0], blue: [0x2c4f78, 0, .1, .55, 0],
   green: [0x3a4a30, 0, .05, .75, 0], lamp: [0xfff1cf, 0, 0, .3, .55], redlamp: [0xff3018, 0, 0, .3, .9],
   screen: [0x7fd6e8, 0, 0, .3, .9], bluelamp: [0x58b8ff, 0, 0, .3, .9], amber: [0xffa020, 0, 0, .3, .5], seeker: [0x1a1014, 0, .6, .08, 0],
@@ -28,6 +28,7 @@ function mat(name) {
   return matCache[name] = { r: k.r, g: k.g, b: k.b, p, m, ro: r, e };
 }
 
+export const LOD = { lo: 0 }; // while set, shapes come out with fewer sides and no rounded edges
 export class Builder {
   constructor() { this.P = []; this.N = []; this.C = []; this.M = []; this.U = []; this.mx = new THREE.Matrix4(); this.st = []; this.flip = false; this.use('paint'); this.ground = false; }
   use(n, tint = 1) { this.kn = n; this.k = mat(n); this.tint = tint; return this; }
@@ -56,7 +57,7 @@ export class Builder {
   // chamfered box centred at x,y,z; bevel normals interpolate so edges read as rounded
   box(w, h, d, x = 0, y = 0, z = 0, b = .025, rx = 0, ry = 0, rz = 0) {
     this.push(x, y, z, rx, ry, rz);
-    const X = w / 2, Y = h / 2, Z = d / 2; b = Math.min(b, X * .45, Y * .45, Z * .45);
+    const X = w / 2, Y = h / 2, Z = d / 2; b = LOD.lo ? 0 : Math.min(b, X * .45, Y * .45, Z * .45);
     const f = (ax, s) => { // face corner list
       const u = (ax + 1) % 3, v = (ax + 2) % 3, H = [X, Y, Z], n = [0, 0, 0]; n[ax] = s; const r = [];
       for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[ax] = s * H[ax]; p[u] = i * (H[u] - b); p[v] = j * (H[v] - b); r.push(p); }
@@ -84,7 +85,7 @@ export class Builder {
   }
   // revolve profile [[r,y],...] about Y
   lathe(pf, seg = 16, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, edge = 0, arc = PI * 2) {
-    this.push(x, y, z, rx, ry, rz);
+    if (LOD.lo) seg = seg > 8 ? Math.max(7, Math.ceil(seg * .45)) : Math.max(4, seg - 2); this.push(x, y, z, rx, ry, rz);
     const n = pf.length - 1, sn = [];
     for (let i = 0; i < n; i++) { const dx = pf[i + 1][0] - pf[i][0], dy = pf[i + 1][1] - pf[i][1], l = Math.hypot(dx, dy) || 1; sn.push([dy / l, -dx / l]); }
     const nn = (i, j) => { // normal of segment i at its end j(0/1), smoothed with neighbour
@@ -107,7 +108,7 @@ export class Builder {
   // solid cylinder, axis 'x','y','z', length h centred
   cyl(r, h, x = 0, y = 0, z = 0, ax = 'y', seg = 14, r2 = r, b = Math.min(.02, r * .2)) {
     const H = h / 2, R = ax === 'z' ? [PI / 2, 0, 0] : ax === 'x' ? [0, 0, -PI / 2] : [0, 0, 0];
-    return this.lathe([[0, -H], [r - b, -H], [r, -H + b], [r2, H - b], [r2 - b, H], [0, H]], seg, x, y, z, ...R);
+    if (LOD.lo) return this.lathe([[0, -H], [r, -H], [r2, H], [0, H]], seg, x, y, z, ...R); return this.lathe([[0, -H], [r - b, -H], [r, -H + b], [r2, H - b], [r2 - b, H], [0, H]], seg, x, y, z, ...R);
   }
   // open tube with wall
   pipe(r, h, w, x = 0, y = 0, z = 0, ax = 'y', seg = 16) {
@@ -120,7 +121,7 @@ export class Builder {
     const q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize()), e = new THREE.Euler().setFromQuaternion(q);
     return this.lathe([[0, -l / 2], [r, -l / 2], [r, l / 2], [0, l / 2]], seg, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, e.x, e.y, e.z);
   }
-  hose(pts, r = .03, n = 12, seg = 6) {
+  hose(pts, r = .03, n = 12, seg = 6) { if (LOD.lo) { n = Math.max(4, n >> 1); seg = 3; }
     const c = new THREE.CatmullRomCurve3(pts.map(p => new V3(...p))); return this.geo(new THREE.TubeGeometry(c, n, r, seg));
   }
   geo(g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
@@ -133,13 +134,13 @@ export class Builder {
     let A = 0; const n = pts.length; for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; A += p[0] * q[1] - q[0] * p[1]; }
     if (A < 0) pts = pts.slice().reverse(); // CCW in z,y
     const en = pts.map((p, i) => { const q = pts[(i + 1) % n], dz = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dz, dy) || 1; return [dy / l, -dz / l]; }); // outward (z,y)
-    const ins = pts.map((p, i) => { const a = en[(i + n - 1) % n], c = en[i]; let mz = a[0] + c[0], my = a[1] + c[1]; const d = 1 + a[0] * c[0] + a[1] * c[1]; const k = Math.min(1 / Math.max(d, .3), 2); return [p[0] - mz * b * k, p[1] - my * b * k]; });
+    if (LOD.lo) b = 0; const ins = pts.map((p, i) => { const a = en[(i + n - 1) % n], c = en[i]; let mz = a[0] + c[0], my = a[1] + c[1]; const d = 1 + a[0] * c[0] + a[1] * c[1]; const k = Math.min(1 / Math.max(d, .3), 2); return [p[0] - mz * b * k, p[1] - my * b * k]; });
     const X = w / 2, P = (z, y, xx) => [x + xx, y, z];
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, N = [0, en[i][1], en[i][0]], a = pts[i], c = pts[j], ai = ins[i], ci = ins[j], xb = X - b;
       this.quad(P(...a, -xb), P(...a, xb), P(...c, xb), P(...c, -xb), N);
-      this.quad(P(...a, xb), P(...ai, X), P(...ci, X), P(...c, xb), N, [1, 0, 0], [1, 0, 0], N, 1);
-      this.quad(P(...ai, -X), P(...a, -xb), P(...c, -xb), P(...ci, -X), [-1, 0, 0], N, N, [-1, 0, 0], 1);
+      if (b > 0) this.quad(P(...a, xb), P(...ai, X), P(...ci, X), P(...c, xb), N, [1, 0, 0], [1, 0, 0], N, 1);
+      if (b > 0) this.quad(P(...ai, -X), P(...a, -xb), P(...c, -xb), P(...ci, -X), [-1, 0, 0], N, N, [-1, 0, 0], 1);
     }
     const T = THREE.ShapeUtils.triangulateShape(ins.map(p => new THREE.Vector2(p[0], p[1])), []);
     for (const [a, c, d] of T) {
@@ -159,7 +160,7 @@ export class Builder {
   }
   // decal quad from atlas cell; faces +Z before rotation
   decal(name, w, h, x, y, z, rx = 0, ry = 0, rz = 0) {
-    const c = DECALS[name]; if (!c) return this; const ok = this.k; if (!/white|grey|paint|comp|conc|olive|canvas/.test(this.kn)) this.k = mat('paint'); this.push(x, y, z, rx, ry, rz); const f = this.flip, X = w / 2 * (f ? -1 : 1), Y = h / 2, n = [0, 0, 1];
+    const c = DECALS[name]; if (!c) return this; const ok = this.k; if (!/navy|white|grey|paint|comp|conc|olive|canvas/.test(this.kn)) this.k = mat('paint'); this.push(x, y, z, rx, ry, rz); const f = this.flip, X = w / 2 * (f ? -1 : 1), Y = h / 2, n = [0, 0, 1];
     const [u0, v0, u1, v1] = c; this.flip = false; const s = f ? -1 : 1; // keep text readable when mirrored
     const a = [-X, -Y, 0], b = [X, -Y, 0], cc = [X, Y, 0], d = [-X, Y, 0];
     if (s > 0) this.quad(a, b, cc, d, n, n, n, n, 0, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); else this.quad(b, a, d, cc, n, n, n, n, 0, [[u1, v0], [u0, v0], [u0, v1], [u1, v1]]);

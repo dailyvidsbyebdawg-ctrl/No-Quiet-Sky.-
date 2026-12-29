@@ -13,6 +13,9 @@ export function createStory(getSim, ui) {
     if (e.t === 'jam' && getSim().get(e.id)?.side === 'b') once('jm', () => say(V, 'Jammer pulled one off course. Pray it finds a field.'));
     if (e.t === 'launch' && e.side === 'b' && e.type === 'iskander') once('isk', () => say(V, "Ballistic launch! That's an Iskander. Only Patriot or something like it will stop it."));
     if (e.t === 'launch' && e.side === 'b' && e.type === 'reaper') once('erp', () => say(V, "They've put a Reaper up. It will find anything that sits still."));
+    if (e.t === 'fleet') once('flt', () => say(V, "Big contact in the strait. That's a Slava-class cruiser, and it's carrying eight missiles the size of buses. Sink it before it fires."));
+    if (e.t === 'dead' && e.type === 'slava' && e.side === 'b') once('slk', () => say(V, 'The cruiser is going down. That was the pride of their fleet.'));
+    if (e.t === 'dead' && e.type === 'burke' && e.side === 'a') once('bkk', () => say(O, 'We lost the destroyer. Three hundred people were aboard.'));
     if (e.t === 'overkill' && e.side === 'a') once('ovk', () => say(V, `${e.n} batteries just fired at the same target. A fire control center would split them up. It's under Support.`));
     if (e.t === 'dead' && e.side === 'a' && e.type === 'decoy') once('dcy', () => say(V, 'They just spent a real missile on a balloon.'));
   };

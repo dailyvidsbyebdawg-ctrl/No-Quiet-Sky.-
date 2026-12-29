@@ -60,6 +60,8 @@ for (const s of ['a', 'b']) layout[s].districts.forEach((d, di) => {
 });
 for (const b of buildings) b.y = groundH(b.x, b.z) - .4;
 export const inLand = (x, z, side) => (side === 'a' ? z > 0 : z < 0) && Math.abs(x) < 390 && Math.abs(z) < 580 && groundH(x, z) > 2.2;
+// open water on your own side of the strait, deep enough all round the hull
+export const canSail = (x, z, side, units = [], self) => { const o = side === 'a' ? 1 : -1; if (z * o < 33 || Math.abs(x) > 400) return false; for (const [a, b] of [[0, 0], [34, 0], [-34, 0], [0, 22], [0, -22], [24, 16], [-24, 16], [24, -16], [-24, -16]]) if (groundH(x + a, z + b) > -1.6) return false; for (const u of units) if (u !== self && u.sea && u.side === side && !u.dead && Math.hypot((u.go ? u.go[0] : u.x) - x, ((u.go ? u.go[1] : u.z) - z) * 1.6) < 62) return false; return true; };
 export function canBuild(x, z, side, r = 9, units = []) {
   if (!inLand(x, z, side) || slope(x, z) > (r > 15 ? .13 : .34)) return false; if (r > 15) for (const [a, b] of [[r, 0], [-r, 0], [0, r], [0, -r]]) if (Math.abs(groundH(x + a, z + b) - groundH(x, z)) > 2.6) return false;
   for (const i of layout[side].infra) if (Math.hypot(i.x - x, i.z - z) < i.r + r * .4) return false;
