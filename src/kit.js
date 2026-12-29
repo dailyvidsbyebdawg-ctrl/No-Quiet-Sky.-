@@ -160,7 +160,7 @@ export class Builder {
   }
   // decal quad from atlas cell; faces +Z before rotation
   decal(name, w, h, x, y, z, rx = 0, ry = 0, rz = 0) {
-    const c = DECALS[name]; if (!c) return this; const ok = this.k; if (!/navy|white|grey|paint|comp|conc|olive|canvas/.test(this.kn)) this.k = mat('paint'); this.push(x, y, z, rx, ry, rz); const f = this.flip, X = w / 2 * (f ? -1 : 1), Y = h / 2, n = [0, 0, 1];
+    const c = DECALS[name]; if (!c) return this; const ok = this.k; if (!/navy|blue|white|grey|paint|comp|conc|olive|canvas/.test(this.kn)) this.k = mat('paint'); this.push(x, y, z, rx, ry, rz); const f = this.flip, X = w / 2 * (f ? -1 : 1), Y = h / 2, n = [0, 0, 1];
     const [u0, v0, u1, v1] = c; this.flip = false; const s = f ? -1 : 1; // keep text readable when mirrored
     const a = [-X, -Y, 0], b = [X, -Y, 0], cc = [X, Y, 0], d = [-X, Y, 0];
     if (s > 0) this.quad(a, b, cc, d, n, n, n, n, 0, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); else this.quad(b, a, d, cc, n, n, n, n, 0, [[u1, v0], [u0, v0], [u0, v1], [u1, v1]]);
@@ -220,7 +220,7 @@ function voxelAO(P, N, ground) {
 export const DECALS = {};
 export function makeDecalTexture() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); g.clearRect(0, 0, 1024, 512);
-  const cell = (name, x, y, w, h, fn) => { DECALS[name] = [(x + 1) / 1024, 1 - (y + h - 1) / 512, (x + w - 1) / 1024, 1 - (y + 1) / 512]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); fn(w, h); g.restore(); };
+  const cell = (name, x, y, w, h, fn) => { DECALS[name] = [(x + 1) / 1024, 1 - (y + h - 1) / 512, (x + w - 1) / 1024, 1 - (y + 1) / 512]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); fn(w, h, g); g.restore(); };
   const txt = (s, col, px, w, h, f = 'Arial Narrow, Arial') => { g.fillStyle = col; g.font = `bold ${px}px ${f}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, w / 2, h / 2 + px * .04, w - 6); };
   const W = '#e9e6da', K = '#15160f';
   ['07', '14', '23', '31', '48', '52', '66', '90'].forEach((s, i) => cell('n' + i, i * 128, 0, 128, 64, (w, h) => txt(s, W, 62, w, h)));
@@ -229,14 +229,11 @@ export function makeDecalTexture() {
   cell('blast', 256, 96, 256, 64, (w, h) => txt('REAR BLAST AREA', K, 34, w, h));
   cell('lift', 512, 64, 128, 64, (w, h) => { g.strokeStyle = W; g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12); txt('LIFT', W, 34, w, h); });
   cell('nostep', 640, 64, 256, 48, (w, h) => txt('NO STEP', '#c4301c', 36, w, h));
-  cell('flagA', 512, 128, 128, 80, (w, h) => { g.fillStyle = '#e8e4d6'; g.fillRect(4, 4, w - 8, h - 8); g.fillStyle = '#2a5d8f'; g.fillRect(4, 4, 42, h - 8); g.fillStyle = '#d8a318'; g.beginPath(); g.arc(80, h / 2, 17, 0, 7); g.fill(); });
-  cell('flagB', 640, 128, 128, 80, (w, h) => { g.fillStyle = '#8f1d16'; g.fillRect(4, 4, w - 8, h - 8); g.fillStyle = '#15160f'; g.beginPath(); g.moveTo(4, 4); g.lineTo(60, h / 2); g.lineTo(4, h - 4); g.fill(); g.fillStyle = '#e8d9a0'; g.fillRect(74, h / 2 - 4, 40, 8); });
   cell('chev', 768, 128, 128, 80, (w, h) => { g.fillStyle = K; g.beginPath(); g.moveTo(20, h - 8); g.lineTo(64, 12); g.lineTo(108, h - 8); g.lineTo(86, h - 8); g.lineTo(64, 40); g.lineTo(42, h - 8); g.fill(); });
   cell('grille', 0, 160, 128, 96, (w, h) => { g.fillStyle = '#0b0c0a'; g.fillRect(0, 0, w, h); g.fillStyle = '#3b3e36'; for (let i = 0; i < 9; i++) g.fillRect(4, 4 + i * 10.4, w - 8, 4); });
   cell('vent', 128, 160, 128, 64, (w, h) => { g.fillStyle = '#0d0e0c'; g.fillRect(0, 0, w, h); g.fillStyle = '#4b4e44'; for (let i = 0; i < 7; i++) g.fillRect(6 + i * 17, 5, 8, h - 10); });
   cell('mesh', 256, 160, 128, 128, (w, h) => { g.fillStyle = '#111310'; g.fillRect(0, 0, w, h); g.strokeStyle = '#50544a'; g.lineWidth = 3; for (let i = -8; i < 16; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + h, h); g.moveTo(i * 16 + h, 0); g.lineTo(i * 16, h); g.stroke(); } });
   cell('array', 384, 208, 256, 256, (w, h) => { g.fillStyle = '#3e433b'; g.fillRect(0, 0, w, h); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { g.fillStyle = (x + y) % 2 ? '#a7a894' : '#94967f'; g.fillRect(x * 16 + 3, y * 16 + 3, 10, 10); g.fillStyle = '#23261f'; g.fillRect(x * 16 + 7, y * 16 + 5, 2, 6); } });
-  cell('us', 640, 208, 192, 48, (w, h) => txt('AVERRA', W, 40, w, h)); cell('karsk', 832, 208, 192, 48, (w, h) => txt('KARSUN', W, 40, w, h));
   cell('caution', 0, 256, 256, 48, (w, h) => { g.fillStyle = '#d8a318'; g.fillRect(0, 0, w, h); txt('CAUTION: HIGH VOLTAGE', K, 24, w, h); });
   cell('panel', 640, 256, 128, 128, (w, h) => { g.strokeStyle = 'rgba(10,10,8,.75)'; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = 'rgba(10,10,8,.8)'; for (const [x, y] of [[14, 14], [w - 14, 14], [14, h - 14], [w - 14, h - 14], [w / 2, 14], [w / 2, h - 14], [14, h / 2], [w - 14, h / 2]]) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } });
   cell('panelL', 768, 256, 256, 96, (w, h) => { g.strokeStyle = 'rgba(10,10,8,.75)'; g.lineWidth = 3; g.strokeRect(5, 5, w - 10, h - 10); g.beginPath(); g.moveTo(w / 2, 5); g.lineTo(w / 2, h - 5); g.stroke(); g.fillStyle = 'rgba(10,10,8,.8)'; for (let i = 0; i < 9; i++) for (const y of [13, h - 13]) { g.beginPath(); g.arc(14 + i * 28.5, y, 2.6, 0, 7); g.fill(); } });
@@ -245,8 +242,18 @@ export function makeDecalTexture() {
   cell('stripe', 768, 416, 256, 32, (w, h) => { g.fillStyle = '#1b1c18'; g.fillRect(0, 6, w, h - 12); });
   cell('serial', 0, 304, 256, 48, (w, h) => txt('SN 4471-D  LOT 12', K, 28, w, h));
   cell('rust', 0, 352, 256, 128, (w, h) => { for (let i = 0; i < 26; i++) { const x = Math.random() * w, l = 30 + Math.random() * 90, q = g.createLinearGradient(0, 0, 0, l); q.addColorStop(0, 'rgba(70,36,16,.65)'); q.addColorStop(1, 'rgba(70,36,16,0)'); g.fillStyle = q; g.fillRect(x, 0, 2 + Math.random() * 6, l); } });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  // whose flag and lettering goes on side a and side b
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; paintFlags = (a, b) => { for (const [f, i] of [[a, 0], [b, 1]]) { g.clearRect(512 + i * 128, 128, 128, 80); g.clearRect(640 + i * 192, 208, 192, 48); cell(i ? 'flagB' : 'flagA', 512 + i * 128, 128, 128, 80, FLAG[f] || FLAG.av); cell(i ? 'karsk' : 'us', 640 + i * 192, 208, 192, 48, (w, h) => txt({ av: 'AVERRA', ka: 'KARSUN', us: 'U.S. FORCES', ru: 'РОССИЯ' }[f] || 'AVERRA', W, 40, w, h)); } t.needsUpdate = true; }; paintFlags('av', 'ka'); return t;
 }
+export let paintFlags = () => {};
+// a flag as an image, for menus
+export const flagURL = f => { const c = document.createElement('canvas'); c.width = 128; c.height = 80; FLAG[f](128, 80, c.getContext('2d')); const o = document.createElement('canvas'); o.width = 120; o.height = 64; o.getContext('2d').drawImage(c, 4, 8, 120, 64, 0, 0, 120, 64); return o.toDataURL(); };
+export const FLAG = {
+  av: (w, h, g) => { g.fillStyle = '#e8e4d6'; g.fillRect(4, 4, w - 8, h - 8); g.fillStyle = '#2a5d8f'; g.fillRect(4, 4, 42, h - 8); g.fillStyle = '#d8a318'; g.beginPath(); g.arc(80, h / 2, 17, 0, 7); g.fill(); },
+  ka: (w, h, g) => { g.fillStyle = '#8f1d16'; g.fillRect(4, 4, w - 8, h - 8); g.fillStyle = '#15160f'; g.beginPath(); g.moveTo(4, 4); g.lineTo(60, h / 2); g.lineTo(4, h - 4); g.fill(); g.fillStyle = '#e8d9a0'; g.fillRect(74, h / 2 - 4, 40, 8); },
+  us: (w, h, g) => { const X = 4, Y = 8, L = w - 8, T = h - 16, s = T / 13; for (let i = 0; i < 13; i++) { g.fillStyle = i % 2 ? '#e8e6e0' : '#a3222f'; g.fillRect(X, Y + i * s, L, s + .5); } g.fillStyle = '#23305c'; g.fillRect(X, Y, L * .42, s * 7); g.fillStyle = '#e8e6e0'; for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(X + 5 + i * 8.2 + (j % 2) * 3, Y + 4.5 + j * 6.6, 1.5, 0, 7); g.fill(); } },
+  ru: (w, h, g) => { const T = (h - 16) / 3; ['#e8e6e0', '#24469c', '#b02a25'].forEach((c, i) => { g.fillStyle = c; g.fillRect(4, 8 + i * T, w - 8, T + .5); }); },
+};
 
 // ---------- shared noise ----------
 export function makeNoiseTexture(size = 256) {
@@ -269,14 +276,14 @@ export function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let
 export const shared = { noise: null, decals: null };
 export function initShared() { if (!shared.noise) { shared.noise = makeNoiseTexture(); shared.decals = makeDecalTexture(); } return shared; }
 
-export function milMaterial({ a = 0xb09a6e, b = 0x8a7650, c = 0x5f5a3c, burn = 0, scale = .16, heat = 0 } = {}) {
+export function milMaterial({ side = 0, a = 0xb09a6e, b = 0x8a7650, c = 0x5f5a3c, burn = 0, scale = .16, heat = 0 } = {}) {
   initShared(); const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .7, metalness: 0 });
-  const U = m.userData.u = { uN: { value: shared.noise }, uD: { value: shared.decals }, uA: { value: new THREE.Color(a) }, uB: { value: new THREE.Color(b) }, uC: { value: new THREE.Color(c) }, uBurn: { value: burn }, uSc: { value: scale }, uT: { value: 0 } };
+  const U = m.userData.u = { uN: { value: shared.noise }, uD: { value: shared.decals }, uA: { value: new THREE.Color(a) }, uB: { value: new THREE.Color(b) }, uC: { value: new THREE.Color(c) }, uBurn: { value: burn }, uSc: { value: scale }, uT: { value: 0 }, uSd: { value: side } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCol,aMtl;attribute vec2 aDuv;varying vec4 vCol,vMtl;varying vec2 vDuv;varying vec3 vOb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCol=aCol;vCol.rgb*=vCol.rgb;vMtl=aMtl;vDuv=aDuv;vOb=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D uN,uD;uniform vec3 uA,uB,uC;uniform float uBurn,uSc;varying vec4 vCol,vMtl;varying vec2 vDuv;varying vec3 vOb;float gRo,gMe,gEm;`)
+uniform sampler2D uN,uD;uniform vec3 uA,uB,uC;uniform float uBurn,uSc,uSd;varying vec4 vCol,vMtl;varying vec2 vDuv;varying vec3 vOb;float gRo,gMe,gEm;`)
       .replace('#include <color_fragment>', `
 vec3 q=vOb*uSc;vec4 n1=texture2D(uN,q.xz+q.y*vec2(.83,.41));vec4 n2=texture2D(uN,vec2(q.z+q.x*.7,q.y*1.3+q.x*.3)*2.7);
 vec3 cc=vCol.rgb;gMe=vMtl.y;gRo=vMtl.z;gEm=vMtl.w;
@@ -285,7 +292,7 @@ if(pa>.5){float k1=smoothstep(.50,.53,n1.r),k2=smoothstep(.60,.63,n1.r*.55+n2.r*
 pc*=.86+.28*n2.g;float chip=ed*smoothstep(.42,.62,n2.g);pc=mix(pc,pc*1.5+.05,ed*.55);pc=mix(pc,vec3(.30,.29,.27),chip*.6);gMe=mix(gMe,.7,chip*.6);cc=pc*vCol.rgb;}
 else cc*=.86+.26*n2.g;
 gRo=clamp(gRo+(n2.r-.5)*.22,.04,1.);
-if(vDuv.x>=0.){vec4 d=texture2D(uD,vDuv);float w=d.a*smoothstep(.12,.34,n2.g+.12);cc=mix(cc,d.rgb*(.8+.3*n2.g),w);}
+if(vDuv.x>=0.){vec2 dq=vDuv;/* every flag and nameplate shows its owner's, whoever built the vehicle */if(dq.y>.5938&&dq.y<.75&&dq.x>.5&&dq.x<.75)dq.x=mod(dq.x,.125)+.5+uSd*.125;else if(dq.y>.5&&dq.y<=.5938&&dq.x>.625)dq.x=mod(dq.x-.625,.1875)+.625+uSd*.1875;vec4 d=texture2D(uD,dq);float w=d.a*smoothstep(.12,.34,n2.g+.12);cc=mix(cc,d.rgb*(.8+.3*n2.g),w);}
 else{float du=-vDuv.x;du*=.55+.7*n1.g;cc=mix(cc,vec3(.36,.29,.19),clamp(du*.5,0.,.55));gRo=mix(gRo,.95,clamp(du*.7,0.,.8));gMe*=1.-clamp(du*.6,0.,.7);}
 cc*=mix(1.,smoothstep(.15,.75,n2.b+.25),.22);
 if(uBurn>0.){float b=clamp(uBurn*(.65+n1.r*.9),0.,1.);cc=mix(cc,vec3(.022,.02,.018)+n2.g*.03,b);cc=mix(cc,vec3(.22,.10,.05),b*smoothstep(.6,.8,n2.r)*.5);gRo=mix(gRo,.97,b);gMe*=1.-b*.8;gEm*=1.-b;}

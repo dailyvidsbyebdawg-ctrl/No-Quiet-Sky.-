@@ -140,7 +140,7 @@ vec3 c=vC.rgb*lit*(.76+.45*n);float hot=exp(-vT*7.)*smoothstep(.0,.8,e)*step(vC.
   };
   fx.puff = (p, n, s, c = .6, a = .6, L = 2, v = 2) => { for (let i = 0; i < q(n); i++) { ball(v); P(K.SMOKE, p.x, p.y, p.z, _w.x, _w.y, _w.z, L * rr(.7, 1.3), s * .4, s * 1.4, c, c, c, a, 1.5); } };
   // launch signatures. d = direction the missile leaves
-  const ALIAS = { thaad: 'pac3', amraam: 'stunner', p57e6: 'tamir', brahmos: 'tomahawk', arrow3: 'pac3', m40n6: 'm48n6', sm6: 'pac3', vulkan: 'tomahawk' };
+  const ALIAS = { thaad: 'pac3', amraam: 'stunner', p57e6: 'tamir', brahmos: 'tomahawk', arrow3: 'pac3', m40n6: 'm48n6', sm6: 'pac3', vulkan: 'tomahawk', m9m331: 'm48n6', m9m96: 'm48n6', stinger: 'tamir', kalibr: 'tomahawk', oniks: 'tomahawk' };
   fx.launch = (type, p, d, gy) => { type = ALIAS[type] || type;
     const k = lod(p), n = c => q(c * k), z = 1 / Math.sqrt(k), jet = (c, sp, spd, L, s0, s1, col, a, dir = -1) => { for (let i = 0; i < n(c); i++) { const m = rr(.35, 1) * sp; ball(spd * m); P(K.SMOKE, p.x + d.x * dir * 1, p.y + d.y * dir, p.z + d.z * dir, d.x * dir * m + _w.x, d.y * dir * m + _w.y, d.z * dir * m + _w.z, L * rr(.7, 1.3), s0 * z, s1 * z * rr(.8, 1.2), col, col * .98, col * .95, a, 1.7, .5); } };
     const ground = (c, sp, s1, L) => { for (let i = 0; i < n(c); i++) { const a = R() * PI * 2, v = sp * rr(.4, 1); P(K.SMOKE, p.x - d.x * 5, gy + .8, p.z - d.z * 5, Math.cos(a) * v - d.x * sp * .3, rr(.4, 2.4), Math.sin(a) * v - d.z * sp * .3, L * rr(.7, 1.3), s1 * .25 * z, s1 * z, .56, .50, .41, .62, 1.7); } };
