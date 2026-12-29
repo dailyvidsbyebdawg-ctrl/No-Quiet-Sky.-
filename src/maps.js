@@ -2,14 +2,14 @@
 // the light, the ground colours, the names, and who is fighting over it.
 const N5 = (hq, power, f1, f2, port, ...d) => ({ infra: [hq, power, f1, f2, port], dist: d });
 export const FAC = {
-  av: { bloc: 'w', name: 'Averra', tag: 'Averra', them: 'Averran', V: 'Varga', O: 'Oren', D: 'Dren' },
-  ka: { bloc: 'e', name: 'Karsun', tag: 'Karsun', them: 'Karsun', V: 'Ilse', O: 'Marek', D: 'Varga' },
-  us: { bloc: 'w', name: 'United States', tag: 'US', them: 'American', V: 'Reyes', O: 'Hale', D: 'Volkov' },
-  ru: { bloc: 'e', name: 'Russia', tag: 'Russia', them: 'Russian', V: 'Sokolova', O: 'Petrov', D: 'Mercer' },
-  il: { bloc: 'w', name: 'Israel', tag: 'Israel', them: 'Israeli', V: 'Shani', O: 'Amit', D: '' },
+  av: { G: 'Brandt', bloc: 'w', name: 'Averra', tag: 'Averra', them: 'Averran', V: 'Varga', O: 'Oren', D: 'Dren' },
+  ka: { G: 'Toma', bloc: 'e', name: 'Karsun', tag: 'Karsun', them: 'Karsun', V: 'Ilse', O: 'Marek', D: 'Varga' },
+  us: { G: 'Cole', bloc: 'w', name: 'United States', tag: 'US', them: 'American', V: 'Reyes', O: 'Hale', D: 'Volkov' },
+  ru: { G: 'Zorin', bloc: 'e', name: 'Russia', tag: 'Russia', them: 'Russian', V: 'Sokolova', O: 'Petrov', D: 'Mercer' },
+  il: { G: 'Levi', bloc: 'w', name: 'Israel', tag: 'Israel', them: 'Israeli', V: 'Shani', O: 'Amit', D: '' },
   hm: { bloc: 'i', name: 'Hamas', tag: 'Hamas', them: 'Hamas', V: '', O: '', D: '' },
   ax: { bloc: 'i', name: 'IRGC and Houthi crews', tag: 'IRGC', them: 'Enemy', V: '', O: '', D: '' },
-  fr: { bloc: 'i', name: 'The Front', tag: 'Front', them: 'Front', V: 'Rook', O: 'Ansa', D: 'Varga' },
+  fr: { G: 'Sorrel', bloc: 'i', name: 'The Front', tag: 'Front', them: 'Front', V: 'Rook', O: 'Ansa', D: 'Varga' },
 };
 export const MAPS = {
   strait: {
@@ -18,6 +18,7 @@ export const MAPS = {
     names: { av: N5('Command HQ', 'Power plant', 'East works', 'South works', 'Fuel port', 'Harbour Quarter', 'Old Town', 'Midtown', 'Westgate', 'Hillcrest'), ka: N5('War Ministry', 'Kresh power station', 'Plant No. 3', 'Plant No. 9', 'Tarsk oil terminal', 'Tarsk Docks', 'Vekhin', 'Central Tarsk', 'Ostrova', 'Lower Kresh') },
     ground: { g0: [.17, .20, .065], g1: [.33, .29, .12], g2: [.10, .145, .045], dirt: [.30, .225, .13], r0: [.23, .215, .19], r1: [.36, .33, .28], sand: [.52, .43, .28], wet: [.20, .17, .115] }, snow: 0, water: [[.018, .16, .17], [.006, .045, .07]], ice: 0,
     fields: ['#8a8a48', '#a59a56', '#6f7d3c', '#7a6a40', '#93924a', '#5f7038', '#b0a262'], nf: 90, park: '#5d7038', pave: '#7d786c', trees: { n: 1100, mix: 'temperate' }, roof: [[.36, .15, .09], [.46, .24, .15]], props: { farm: 9, wtower: 2, mast: 3 }, turb: 5, sun: 1, camo: 'green',
+    army: 1, line: 'strait', cross: [{ x: -70, kind: 'bridge', name: 'west bridge', hp: 720, st: 1 }, { x: 262, kind: 'bridge', name: 'east bridge', hp: 720, st: 1 }],
   },
   bering: {
     name: 'Bering Strait', where: 'Alaska and Chukotka', d: 'Eighty kilometres of ice water between two superpowers. Low sun, long nights, nowhere to hide on the snow.', teams: ['us', 'ru'],
@@ -32,6 +33,7 @@ export const MAPS = {
     names: { us: N5('NATO Corps HQ', 'Alytus power plant', 'Augustów works', 'Olita works', 'Bay terminal', 'Suwałki', 'Sejny', 'Marijampolė', 'Kalvarija', 'Augustów'), ru: N5('Baltic Command', 'Svetly power station', 'Plant No. 820', 'Yantar works', 'Baltiysk docks', 'Gusev', 'Nesterov', 'Chernyakhovsk', 'Sovetsk', 'Ozyorsk') },
     ground: { g0: [.20, .185, .06], g1: [.35, .27, .10], g2: [.135, .135, .045], dirt: [.27, .20, .12], r0: [.22, .21, .19], r1: [.33, .31, .28], sand: [.44, .38, .26], wet: [.17, .15, .10] }, snow: 0, water: [[.05, .10, .085], [.014, .04, .042]], ice: 0,
     fields: ['#a08a44', '#b99a4c', '#8a7a3a', '#75603a', '#9c8f4a', '#6e6a36', '#c2a65a', '#5e4a30'], nf: 150, park: '#7d7434', pave: '#7a746a', trees: { n: 1500, mix: 'autumn' }, roof: [[.38, .14, .08], [.50, .22, .13]], pal: [[0xc9b08e, 0xb5674a, 0xd8cbb2, 0xa8583f, 0xc8a070, 0xd9d2c2], [0xa35c44, 0x9a948c, 0xb8ab98, 0x94503c, 0xa37d68, 0xc2bcae], [0x8f9a9e, 0x77858c, 0xa5a59e, 0x6b7780, 0x9b958a]], props: { farm: 14, wtower: 3, mast: 3 }, turb: 6, sun: .8, weather: 'rain', camo: 'green', fog: [1, 1, .97, .00085],
+    army: 1, line: 'river', cross: [{ x: 96, kind: 'river', name: 'Sejny crossing', hp: 300, st: 0 }, { x: 262, kind: 'river', name: 'east crossing', hp: 300, st: 0 }, { x: -62, kind: 'river', name: 'west crossing', hp: 300, st: 0 }],
   },
   florida: {
     name: 'Florida Straits', where: 'The Keys and Cuba', d: 'Nineteen sixty-two, if nobody had blinked. Wide warm water, low islands, and a lot of room for ships.', teams: ['us', 'ru'],
@@ -75,6 +77,8 @@ Object.assign(MAPS, {
     eco: { ax: [190, .85, .8], us: [250, 1.12, .8] }, start: ['radar', 'burke', 'cram', 'himars'], fleet: 'burke',
   },
 });
+// a road, a desert and something to shoot at
+Object.assign(MAPS, { highway: { ...MAPS.sidra, hid: 1, name: 'A-10 highway', where: 'A made-up desert', d: '', teams: ['us', 'ru'], land: 1, sym: 'mir', dz: 74, tall: .3, bare: 1, army: 1, highway: 1, dunes: 5, coast: { base: 40, amp: 0, f: .008 }, hill: 14, back: [20, 70], trees: { n: 150, mix: 'desert' }, props: { pump: 9, tanks: 3, mast: 4, pylon: 1 }, nf: 5 } });
 // paint: [base, second, third] for each side in each kind of country
 export const PAINT = {
   green: { fr: [0x6a5f44, 0x4c4a34, 0x34362a], il: [0x7d7a56, 0x5f5c40, 0x46462f], hm: [0x6d6a48, 0x55523a, 0x3d3d2a], ax: [0x8a7a52, 0x6a6242, 0x4c4a34], av: [0xbfa878, 0x8d7348, 0x5d5b3b], ka: [0x5a6440, 0x3b452c, 0x24281f], us: [0x6a6b46, 0x4a4630, 0x2a2c20], ru: [0x55613c, 0x3a4429, 0x5e5a42] },

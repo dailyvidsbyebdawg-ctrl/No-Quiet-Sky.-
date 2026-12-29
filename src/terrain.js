@@ -13,6 +13,7 @@ const BASE = {
   dist: [{ x: 5, z: 205, r: 62, tall: .7 }, { x: -95, z: 300, r: 66, tall: .35 }, { x: 45, z: 325, r: 62, tall: 1 }, { x: -185, z: 215, r: 54, tall: .4 }, { x: -105, z: 490, r: 56, tall: .25 }],
 };
 export const layout = { a: null, b: null }, buildings = [], H = new Float32Array(NX * NZ); export let MAP = null, mapId = '', FACS = { a: 'av', b: 'ka' };
+export const roads = [], cross = [], hwz = x => Math.sin(x * .0065) * 26 + Math.sin(x * .0021 + 1) * 18;
 let flats = []; const HUB = { hm: 1, fr: 1 }; // fight out of tunnels
 export const coast = (x, s, M = MAP) => { const c = M.coast; let b = c.base + (fbm(x * c.f + 5 * s, 3.3 * s, 3) - .45) * c.amp + Math.abs(x) * .02; if (c.bay) b += (c.bay[2] - c.base) * sm(-c.bay[0], -c.bay[1], -x); return b; };
 export function rawH(x, z, M = MAP) {
@@ -34,10 +35,11 @@ export function setMap(id, fac) {
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
     const x = i * STEP - W / 2, z = j * STEP - D / 2; let h = rawH(x, z, M);
     if (h > 0) for (const f of flats) { const d = Math.hypot(x - f.x, z - f.z), k = 1 - sm(f.r * .85, f.r * 1.6, d); if (k > 0) h += (5.2 - h) * k; }
+    if (M.highway) { const d = Math.abs(z - hwz(x)); h += (4.6 + Math.sin(x * .011) * .9 - h) * (1 - sm(24, 78, d)); }
     for (const s of ['a', 'b']) { const p = layout[s].infra[4]; if (p.type !== 'port') continue; const d = Math.hypot(x - p.x, z - p.z); const q = (z - p.z) * (s === 'a' ? 1 : -1); if (d < 52) { if (q > -11) { if (h > -1 || Math.abs(x - p.x) < 37) h += (3.4 - h) * (1 - sm(38, 50, d)); } else h = Math.min(h, -3); } } // ports reach the water
     H[j * NX + i] = h;
   }
-  buildings.length = 0; for (const s of ['a', 'b']) layout[s].districts.forEach((d, di) => {
+  buildings.length = 0; for (const s of ['a', 'b']) layout[s].districts.forEach((d, di) => { if (M.bare && di !== 1 && di !== 3) { d.id = di; d.rot = 0; return; }
     const R = rng(di * 97 + 11), rot = (di * .37 + .1) % .6 - .3, ca = Math.cos(rot), sa = Math.sin(rot), sg = s === 'a' ? 1 : -1; d.id = di; d.rot = rot; const B = 25;
     for (let gx = -4; gx <= 4; gx++) for (let gz = -4; gz <= 4; gz++) {
       const cx = gx * B, cz = gz * B; if (Math.hypot(cx, cz) > d.r) continue; const core = 1 - Math.hypot(cx, cz) / d.r; const q = R();
@@ -49,11 +51,22 @@ export function setMap(id, fac) {
       }
     }
   });
+  roads.length = 0; cross.length = 0; const curve = (a, b, bend) => { const p = [], mx = (a.x + b.x) / 2 + (b.z - a.z) * bend, mz = (a.z + b.z) / 2 - (b.x - a.x) * bend; for (let i = 0; i <= 28; i++) { const t = i / 28, q = 1 - t; p.push([q * q * a.x + 2 * q * t * mx + t * t * b.x, q * q * a.z + 2 * q * t * mz + t * t * b.z]); } return p; };
+  for (const c of M.army ? M.cross || [] : []) { const end = k => { let z = 0; while (z < 260 && !(groundH(c.x, k * z) >= (c.kind === 'bridge' ? 4 : 3) && groundH(c.x, k * (z + 8)) >= 3)) z += 2; return k * (z + (c.kind === 'bridge' ? 12 : 3)); }; const q = { ...c, st0: c.st, z1: end(1), z0: end(-1) }; q.y1 = groundH(c.x, q.z1); q.y0 = groundH(c.x, q.z0); cross.push(q); }
+  for (const s of ['a', 'b']) { const L = layout[s], sg = s === 'a' ? 1 : -1, hub = L.districts[2], add = (pts, w) => roads.push({ pts, side: s, w }); [...L.infra, ...L.districts].forEach((o, i) => { if (o !== hub) add(curve(hub, o, (i % 2 ? .16 : -.13)), 6.5); }); add(curve({ x: sg * -380, z: sg * 260 }, { x: sg * 380, z: sg * 285 }, .12), 7.5); add(curve(L.infra[1], L.districts[4], .2), 6); add(curve(L.infra[0], L.infra[3], .1), 6); for (const c of cross) add(curve({ x: c.x, z: s === 'a' ? c.z1 - 4 : c.z0 + 4 }, { x: c.x + 6, z: sg * 268 }, .03), 7); }
+  if (M.highway) for (const k of [1, -1]) roads.push({ pts: Array.from({ length: 61 }, (_, i) => { const x = -590 + i * 19.67; return [x, hwz(x) + k * 9]; }), side: k > 0 ? 'a' : 'b', w: 10, hw: 1 });
   solid.fill(0); roofs.fill(0); siteTop.fill(0); cells.clear();
   for (const b of buildings) { const r = Math.hypot(b.w, b.l) / 2, top = b.y + b.h, c = Math.cos(b.rot), n = Math.sin(b.rot); for (let x = b.x - r - RC; x <= b.x + r + RC; x += RC) for (let z = b.z - r - RC; z <= b.z + r + RC; z += RC) { const k = rk(x, z), X = (Math.floor(x / RC) + .5) * RC - b.x, Z = (Math.floor(z / RC) + .5) * RC - b.z, u = Math.abs(X * c - Z * n), v = Math.abs(X * n + Z * c); if (u > b.w / 2 + 2.9 || v > b.l / 2 + 2.9) continue; if (top > solid[k]) solid[k] = top; const L = cells.get(k); L ? L.push(b) : cells.set(k, [b]); } }
   for (const s of ['a', 'b']) for (const o of layout[s].infra) { const g = SITE[o.type], y0 = groundH(o.x, o.z), sg = s === 'a' ? 1 : -1; for (let j = 0; j < 28; j++) for (let i = 0; i < 28; i++) { const q = parseInt(g[j * 28 + i], 36); if (!q) continue; const k = rk(o.x + sg * (i - 13.5) * RC, o.z + sg * (j - 13.5) * RC), h = y0 + q * 2; if (h > siteTop[k]) siteTop[k] = h; if (h > solid[k]) solid[k] = h; } }
+  cross.forEach((c, i) => { if (c.kind === 'bridge') for (let z = c.z0; z <= c.z1; z += RC) for (const o of [-4, 0, 4]) { const k = rk(c.x + o, z), h = deckY(i, z, 1) + 1.2; solid[k] = Math.max(solid[k], h); siteTop[k] = Math.max(siteTop[k], h); } });
   for (let z = 1; z < RZ - 1; z++) for (let x = 1; x < RX - 1; x++) { let m = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) m = Math.max(m, solid[(z + j) * RX + x + i]); roofs[z * RX + x] = m; }
 }
+// height of the road surface over a crossing: st 1 as built, 2 temporary, 0 gone
+export const DECK = 21, GAP = 34;
+export function deckY(i, z, st) { const c = cross[i]; if (c.kind !== 'bridge') return st ? Math.max(1.15, groundH(c.x, z)) : Math.max(0, groundH(c.x, z)); const e = z > 0 ? c.z1 : -c.z0, a = z > 0 ? c.y1 : c.y0, t = Math.max(0, Math.min(1, (e - Math.abs(z)) / 78)); return a + .4 + (DECK - a) * t * t * (3 - 2 * t); }
+// a cut bridge stops being something you can fly into
+export function cutCross(i, up) { const c = cross[i]; if (!c || c.kind !== 'bridge') return; for (let z = -GAP; z <= GAP; z += RC) for (const o of [-4, 0, 4]) { const k = rk(c.x + o, z), h = up ? deckY(i, z, 1) + 1.2 : 0; solid[k] = siteTop[k] = h; } }
+export const solidAt = (x, z) => solid[rk(x, z)] > 0;
 export function groundH(x, z) {
   let u = (x + W / 2) / STEP, v = (z + D / 2) / STEP; u = Math.min(NX - 1.001, Math.max(0, u)); v = Math.min(NZ - 1.001, Math.max(0, v)); const i = u | 0, j = v | 0; u -= i; v -= j; const k = j * NX + i;
   return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + NX] * (1 - u) + H[k + NX + 1] * u) * v;
@@ -62,7 +75,7 @@ export const slope = (x, z) => Math.hypot(groundH(x + 5, z) - groundH(x - 5, z),
 
 export const inLand = (x, z, side) => (side === 'a' ? z > 0 : z < 0) && Math.abs(z) > (MAP.land ? 20 : 0) && Math.abs(x) < 390 && Math.abs(z) < 580 && groundH(x, z) > 2.2;
 // open water on your own side of the strait, deep enough all round the hull
-export const canSail = (x, z, side, units = [], self) => { const o = side === 'a' ? 1 : -1; if (z * o < 33 || Math.abs(x) > 400) return false; for (const [a, b] of [[0, 0], [34, 0], [-34, 0], [0, 22], [0, -22], [24, 16], [-24, 16], [24, -16], [-24, -16]]) if (groundH(x + a, z + b) > -1.6) return false; for (const u of units) if (u !== self && u.sea && u.side === side && !u.dead && Math.hypot((u.go ? u.go[0] : u.x) - x, ((u.go ? u.go[1] : u.z) - z) * 1.6) < 62) return false; return true; };
+export const canSail = (x, z, side, units = [], self) => { const o = side === 'a' ? 1 : -1; if (z * o < 33 || Math.abs(x) > 400) return false; for (const c of cross) if (c.kind === 'bridge' && Math.abs(c.x - x) < 48) return false; for (const [a, b] of [[0, 0], [34, 0], [-34, 0], [0, 22], [0, -22], [24, 16], [-24, 16], [24, -16], [-24, -16]]) if (groundH(x + a, z + b) > -1.6) return false; for (const u of units) if (u !== self && u.sea && u.side === side && !u.dead && Math.hypot((u.go ? u.go[0] : u.x) - x, ((u.go ? u.go[1] : u.z) - z) * 1.6) < 62) return false; return true; };
 // a course through open water, around islands: grid search, then straightened. null means steer straight there
 export function seaPath(x0, z0, x1, z1) {
   const wet = (x, z) => groundH(x, z) < -1.4 && groundH(x + 16, z) < -1 && groundH(x - 16, z) < -1 && groundH(x, z + 14) < -1 && groundH(x, z - 14) < -1, clear = (a, b, c, d) => { const n = Math.ceil(Math.hypot(c - a, d - b) / 9); for (let i = 1; i < n; i++) if (!wet(a + (c - a) * i / n, b + (d - b) * i / n)) return false; return true; };
