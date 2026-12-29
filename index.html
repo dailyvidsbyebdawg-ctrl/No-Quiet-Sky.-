@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No Quiet Sky</title>
+<meta name="description" content="A real-time 3D missile and air-defense strategy game for your phone or computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14160f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="No Quiet Sky"><meta name="format-detection" content="telephone=no">
+
+<link rel="preload" href="fonts/saira-extra-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-p.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)" href="icons/splash-l.png">
+<meta property="og:title" content="No Quiet Sky"><meta property="og:image" content="https://dailyvidsbyebdawg-ctrl.github.io/No-Quiet-Sky.-/icons/icon-512.png">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="app">
+<canvas id="gl"></canvas><canvas id="ov"></canvas>
+<div id="fade"></div>
+<div id="hud" hidden>
+  <div id="top">
+    <div id="cash"><b id="money">$0M</b><span id="inc">+0.0 a second</span></div>
+    <div id="wills"><div class="wl a"><span>Averra</span><i><u id="wa"></u></i></div><div class="wl b"><span>Karsun</span><i><u id="wb"></u></i></div></div>
+    <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg></button>
+  </div>
+  <button id="scopeb" aria-label="Open the map"><canvas id="scope" width="220" height="300"></canvas></button>
+  <div id="grps"></div>
+  <button id="threat" hidden><b id="tn"></b><span id="tt"></span></button>
+  <div id="feed" aria-live="polite"></div>
+  <div id="coach" hidden><p></p><button>Got it</button></div>
+  <div id="choice" hidden></div>
+  <div id="bar">
+    <button data-a="build"><svg viewBox="0 0 24 24"><path d="M3 20h18v2H3zM5 18l3-9h2l1 3h2l6-6 1.5 1.5L14 14l1 4zM8 3h5v4H8z"/></svg>Build</button>
+    <button data-a="strike"><svg viewBox="0 0 24 24"><path d="M11 1h2v4a7 7 0 0 1 6 6h4v2h-4a7 7 0 0 1-6 6v4h-2v-4a7 7 0 0 1-6-6H1v-2h4a7 7 0 0 1 6-6zm1 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3.4a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z"/></svg>Strike</button>
+    <button data-a="units"><svg viewBox="0 0 24 24"><path d="M3 5h18v3H3zM3 10.5h18v3H3zM3 16h18v3H3z"/></svg>Units</button>
+    <button data-a="cam"><svg viewBox="0 0 24 24"><path d="M3 6h12v12H3zM16.5 10.5 22 7v10l-5.500-3.500z"/></svg>Follow</button>
+    <button data-a="side"><svg viewBox="0 0 24 24"><path d="M12 2 5 9h4v6H5l7 7 7-7h-4V9h4z"/></svg><span id="sidel">Enemy</span></button>
+  </div>
+</div>
+<section id="sheet" hidden></section>
+<div id="place" hidden><p id="pmsg"></p><div><button id="pno">Cancel</button><button id="pyes" class="go">Place</button></div></div>
+<div id="camui" hidden><p id="camt"></p><div><button id="cnext">Next</button><button id="cfire" class="go" hidden>Fire</button><button id="cexit">Back</button></div></div>
+<div id="mapw" hidden><header><h2 id="mapt">Theatre map</h2><button id="mapx" aria-label="Close map"><svg viewBox="0 0 24 24"><path d="m6 4 6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg></button></header><div id="mapc"><canvas id="map"></canvas></div><footer id="mapf"></footer></div>
+<main id="menu"><div id="mtop"><h1>No Quiet Sky</h1><p>Two countries, one strait, and a war that does not wait for you.</p></div><div id="mbtn"></div><p id="tip" hidden></p></main>
+<div id="modal" hidden></div>
+<div id="load"><div><h1>No Quiet Sky</h1><p id="ltxt">Fuelling launchers</p><i><u id="lbar"></u></i></div></div>
+</div>
+<button id="upd" hidden>New version ready. Tap to update.</button>
+<script type="module" src="src/main.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
