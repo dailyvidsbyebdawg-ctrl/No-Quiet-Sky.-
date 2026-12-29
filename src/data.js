@@ -137,3 +137,21 @@ export const OPENING = {
 // what an irregular force spends its money on
 export const IRR = { hm: { qassam: 5, technical: 1.6, manpads: 1.2, shahed: 1 }, ax: { boats: 3.4, coast: 2.2, shahed: 2.2, manpads: 1, technical: .6, grad: .5, jammer: .2 }, fr: { qassam: 3, technical: 2.6, manpads: 1.8, shahed: 1.3, grad: 1, shilka: 1, decoy: .4 } };
 export const HOLD = { easy: 540, normal: 660, hard: 780 }, CONVOY = { easy: [8, 78], normal: [10, 66], hard: [12, 56] }; // seconds to last; tankers to bring through and seconds between convoys
+
+// The build menu: three pages, each split into groups in this order. Anything not listed lands in the last group of its page.
+export const SHOP = [
+  ['air', 'Air defence', [
+    ['Close', 'guns and small missiles', ['shilka', 'avenger', 'gepard', 'cram', 'manpads', 'tor', 'pantsir', 'ironbeam']],
+    ['Medium', 'covers a city', ['irondome', 'nasams', 'sling', 's350']],
+    ['Long', 'covers a front, or stops ballistic missiles', ['patriot', 's300', 's400', 'thaad', 'arrow3']],
+    ['Radars', 'see further, share targets', ['radar', 'fcs', 'polyana']],
+    ['Tricks', 'jam and mislead', ['jammer', 'decoy']]]],
+  ['hit', 'Strike', [
+    ['Close', 'rockets, and boats against ships', ['qassam', 'technical', 'grad', 'spike', 'boats']],
+    ['Medium', 'precise, has to move up', ['himars', 'atacms']],
+    ['Long', 'cruise missiles, ballistic missiles, one-way drones', ['shahed', 'coast', 'tomahawk', 'kalibr', 'bastion', 'brahmos', 'iskander']]]],
+  ['fly', 'Aircraft', [
+    ['Drones', 'find targets, drop small bombs', ['tb2', 'hermes', 'orion', 'reaper']],
+    ['Ground attack', 'gun runs on armour', ['su25', 'a10']],
+    ['Strike jets', 'launch from a distance', ['mig29', 'f16']]]]];
+export const shopOf = t => { for (let i = 0; i < SHOP.length; i++) for (let j = 0; j < SHOP[i][2].length; j++) if (SHOP[i][2][j][2].includes(t)) return [i, j]; return [1, 2]; };
