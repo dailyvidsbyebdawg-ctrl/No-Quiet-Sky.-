@@ -46,7 +46,8 @@ export function createAudio() {
   // a sound that is held: start and loop while on, then its own recorded ending
   const held = (n, dst, t, g, rate, d) => { const s = clip(dst, t, n, g, rate, d); if (!s) return null; const w = Math.max(0, t - ac.currentTime); return { set: v => s.env.gain.setTargetAtTime(v * BANK[n].g * TRIM, ac.currentTime, .03), end: () => { const q = Math.max(t + .03, ac.currentTime + w); s.env.gain.setTargetAtTime(0, q, .012); s.stop(q + .12); clip(dst, q, n + '_end', g, rate, d); } }; };
 
-  A.launch = (type, p, lit, x) => { const L = LP[(lit ? 'lit_' : '') + type] || (lit ? LP.lit_m48n6 : LP.tamir); go(p, L.ref, (c, t, s) => {
+  LP.nsm = LP.kh35 = LP.noor; LP.m54 = LP.kalibr; const SAME = { nsm: 'noor', kh35: 'noor', m54: 'kalibr', gmlrsaw: 'gmlrs', atacmsu: 'atacms', iskanderc: 'iskander', mst: 'tomahawk', harpoon: 'noor', kh31a: 'stunner', gbu12: 'drop', mamc: 'drop', gemt: 'pac3', m9m100: 'm9m331', aim9x: 'stinger', essm: 'amraam' };
+  A.launch = (type, p, lit, x) => { type = SAME[type] || type; const L = LP[(lit ? 'lit_' : '') + type] || (lit ? LP.lit_m48n6 : LP.tamir); go(p, L.ref, (c, t, s) => {
     if (clip(c, t, pick(type + (lit ? '_lit' : '')), 1 / at(L.ref, 90), jit())) return;
     const far = Math.min(1, s.d / (240 + L.ref * 1.6)), hf = 1 - far * .75, v = .94 + Math.random() * .12; if (!kb && L.cr) mkCrackle(); let T = t; if (L.v) c.gain.value = s.g * L.v; 
     if (L.pop) { const [f, g] = L.pop; tone(c, t, { f0: f * 1.7 * v, f1: f * .45, d: .13 + 26 / f, g: g * .9, a: .002 }); noise(c, t, { type: 'bandpass', f0: f * 9, f1: f * 3, q: .9, d: .1 + 14 / f, g: g * .9, a: .002 }); if (L.hiss) { noise(c, t + .02, { type: 'bandpass', f0: 2300 * hf, f1: 700, q: .7, d: .5 + L.hiss * .45, g: L.hiss * .42, a: .03 }); tone(c, t + .015, { type: 'triangle', f0: 410 * v, f1: 385, d: .16, g: .09 * L.hiss }); } T = t + (L.at || (L.body ? .12 : 0)); }
