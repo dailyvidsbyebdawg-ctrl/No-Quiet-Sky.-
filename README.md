@@ -21,4 +21,4 @@ Open it from the icon from then on. It runs full screen in either orientation an
 
 Plain JavaScript modules, no build step. `src/data.js` holds every weapon's numbers, `src/sim.js` the rules, `src/models.js` the 3D models. Serve the folder with any web server.
 
-Uses [three.js](https://threejs.org) (MIT) and the Saira typeface (SIL Open Font License, see `fonts/OFL.txt`). Launch and explosion recordings made with ElevenLabs.
+Uses [three.js](https://threejs.org) (MIT) and the Saira typeface (SIL Open Font License, see `fonts/OFL.txt`). Sound effects mixed by Astra from ElevenLabs recordings.
