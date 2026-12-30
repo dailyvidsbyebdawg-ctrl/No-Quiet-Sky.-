@@ -11,7 +11,11 @@ export const FAC = {
   ax: { bloc: 'i', name: 'IRGC and Houthi crews', tag: 'IRGC', them: 'Enemy', V: '', O: '', D: '' },
   fr: { G: 'Sorrel', bloc: 'i', name: 'The Front', tag: 'Front', them: 'Front', V: 'Rook', O: 'Ansa', D: 'Varga' },
 };
+// The open sea, for the nation mode: six islands thrown down from a seed, in one of four climates.
+export const CLIMES = { ice: 'bering', green: 'strait', dust: 'sidra', palm: 'florida' };
+export const isleMap = (seed, clime) => { const B = MAPS[CLIMES[clime] || 'bering']; return { ...B, ...MAPS.isles, seed, clime, camo: B.camo, story: 0, army: 0, highway: 0, neck: 0, mesa: 0, dunes: 0, islands: null, cross: [], fields: [], nf: 0, turb: 0, props: {}, trees: { ...B.trees, n: { ice: 330, green: 420, dust: 150, palm: 380 }[clime] || 330 }, aurora: B.aurora || 0, weather: B.weather, fog: B.fog || [1, 1, 1, .00062], coast: { base: 14, amp: 0, f: .01 }, land: 0 }; };
 export const MAPS = {
+  isles: { name: 'Open Sea', where: 'Six nations', d: 'Six islands, six flags, one winner.', teams: ['av', 'ka'], isles: 6, hid: 1, tall: 0, dz: 0, sym: 'rot', hill: 0, hf: .01, back: [0, 0], low: 3.6, names: { av: N5('a', 'b', 'c', 'd', 'e'), ka: N5('a', 'b', 'c', 'd', 'e') } },
   strait: {
     name: 'The Strait', where: 'Averra and Karsun', d: 'Two made-up countries and the story that goes with them. Green coast, dense cities, narrow water.', teams: ['av', 'ka'], story: 1,
     coast: { base: 118, amp: 70, f: .008 }, hill: 40, hf: .0105, back: [32, 120], low: 3.6, sym: 'rot', dz: 0, tall: 1,

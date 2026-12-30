@@ -2,6 +2,8 @@
 
 A real-time 3D missile and air-defense strategy game. Two countries face each other across a strait. You build launchers, radars, jets and interceptors, strike the far shore, and defend your cities at the same time. The war never pauses unless you leave.
 
+**Nations** is a second mode: six islands, five computer rivals who play by the same rules as you, and a long climb from one oil pump to an ICBM silo. Every game draws a new sea, new neighbours and new rules of the season.
+
 **Play it:** https://dailyvidsbyebdawg-ctrl.github.io/No-Quiet-Sky.-/
 
 ## Put it on your home screen

@@ -7,20 +7,24 @@ const PI = Math.PI, sin = Math.sin, cos = Math.cos;
 export const CAMO = {
   a: { a: 0xbfa878, b: 0x8d7348, c: 0x5d5b3b },            // Averra: coastal sand
   b: { a: 0x5a6440, b: 0x3b452c, c: 0x24281f },            // Karsun: forest
+  c: { a: 0x5b5670, b: 0x413e54, c: 0x2a2836 }, d: { a: 0x4f6b4c, b: 0x36503a, c: 0x223327 }, e: { a: 0xb39a5e, b: 0x8a7340, c: 0x57492c }, f: { a: 0x8a6a66, b: 0x64494a, c: 0x3c2d31 }, // the other islands
 };
 const mats = {};
 export function mat(side, burn = 0) { const k = side + burn; return mats[k] || (mats[k] = milMaterial({ ...CAMO[side], burn, side: side === 'b' ? 1 : 0 })); }
 
 // repaint both armies for the country they are fighting in
+// six nations: the ground sets the tone, each one leans its own way
+const SIX = { a: [0x6f8f9c, 0x4a6470, 0x2c3e47], b: [0x9a5b44, 0x6b3f32, 0x3a2824], c: [0x6e6490, 0x4c4666, 0x2f2b40], d: [0x5f7f52, 0x40593a, 0x283826], e: [0xb0924c, 0x85703c, 0x524729], f: [0x9a6d78, 0x6d4c56, 0x402f36] }, _k = new THREE.Color(), _l = new THREE.Color();
+export function paintSix(kind) { const g = { snow: 0xd6dbdb, desert: 0xc2a678, jungle: 0x56663c, green: 0x5c6444 }[kind] || 0x5c6444, w = kind === 'snow' ? .52 : .42; for (const s in SIX) SIX[s].forEach((c, i) => { _k.setHex(c); _l.setHex(g).multiplyScalar([1, .72, .4][i]); CAMO[s]['abc'[i]] = _k.lerp(_l, w).getHex(); }); for (const k in mats) { const c = CAMO[k[0]], u = mats[k].userData.u; u.uA.value.set(c.a); u.uB.value.set(c.b); u.uC.value.set(c.c); } paintFlags('av', 'ka'); }
 export function setPaint(kind, fac) { const P = PAINT[kind] || PAINT.green; for (const s of ['a', 'b']) { const c = P[fac[s]] || PAINT.green[fac[s]] || PAINT.green.av; CAMO[s].a = c[0]; CAMO[s].b = c[1]; CAMO[s].c = c[2]; } for (const k in mats) { const c = CAMO[k[0]], u = mats[k].userData.u; u.uA.value.set(c.a); u.uB.value.set(c.b); u.uC.value.set(c.c); } paintFlags(fac.a, fac.b); }
 const geoCache = new Map();
 function cached(key, fn) { let g = geoCache.get(key); if (!g) { g = fn(); geoCache.set(key, g); } return g; }
 // every shape remembers how to make a lighter copy of itself for when it is far away
-const loQ = []; const build = (key, fn, o) => cached(key, () => { const b = new Builder(); b.cut = 1; fn(b); const g = b.finish(o); g.userData.mk = () => { LOD.lo = 1; try { const c = new Builder(); c.cut = 1; fn(c); return c.finish(o); } finally { LOD.lo = 0; } }; loQ.push(g); return g; });
+const loQ = []; export const build = (key, fn, o) => cached(key, () => { const b = new Builder(); b.cut = 1; fn(b); const g = b.finish(o); g.userData.mk = () => { LOD.lo = 1; try { const c = new Builder(); c.cut = 1; fn(c); return c.finish(o); } finally { LOD.lo = 0; } }; loQ.push(g); return g; });
 export function lodStep(ms) { const t = performance.now(); while (loQ.length && performance.now() - t < ms) { const g = loQ.pop(); if (!g.userData.mk) continue; g.userData.lo = g.userData.mk(); g.userData.mk = null; } return loQ.length; }
 // flags, numbers and stencils. Paint it burnt or as a ghost and they are gone
 function marks(g, side) { const dm = decalMaterial(side), y = new THREE.Mesh(g, dm); y.receiveShadow = true; y.renderOrder = 1; let on = 1; Object.defineProperty(y, 'material', { get: () => dm, set: () => { on = 0; y.visible = false; } }); y.far = lo => { y.visible = !!on && !lo; }; y.clone = () => marks(g, side); return y; }
-function mesh(g, m) { const x = new THREE.Mesh(g, m); x.castShadow = true; x.receiveShadow = true; const d = g.userData && g.userData.dec; if (d) { const y = marks(d, m.userData.side || 0); x.add(y); Object.defineProperty(x, 'dec', { value: y, enumerable: false }); } return x; }
+export function mesh(g, m) { const x = new THREE.Mesh(g, m); x.castShadow = true; x.receiveShadow = true; const d = g.userData && g.userData.dec; if (d) { const y = marks(d, m.userData.side || 0); x.add(y); Object.defineProperty(x, 'dec', { value: y, enumerable: false }); } return x; }
 
 // ---------- wheels ----------
 function wheelGeo(R = .62, W = .42) {
@@ -959,7 +963,7 @@ export const MAKERS = { nmesis, bal, qassam, technical, manpads, coast, boats, t
 // ---------- missiles and aircraft (nose = +Z, centred) ----------
 function fins(b, n, z, r0, span, root, tip, sweep, th = .02, off = 0) { for (let i = 0; i < n; i++) { b.push(0, 0, 0, 0, 0, off + i / n * PI * 2); b.push(0, 0, 0, 0, 0, PI / 2); b.prism([[z, r0], [z + root, r0], [z + root - sweep, r0 + span], [z + root - sweep - tip, r0 + span]], th, 0, th * .35); b.pop(); b.pop(); } }
 const body = (b, pf, seg = 18) => b.lathe(pf.map(p => [p[1], p[0]]), seg, 0, 0, 0, PI / 2); // profile [z,r]; lathe y -> +z
-const MISS = {
+export const MISS = {
   tamir(b) { b.use('white'); body(b, [[-1.5, 0], [-1.5, .07], [-1.46, .08], [.9, .08]]); b.use('grey'); body(b, [[.9, .08], [1.2, .072], [1.42, .045], [1.5, 0]]); b.use('yellow').pipe(.083, .05, .01, 0, 0, .55, 'z', 16); b.use('red').pipe(.083, .03, .01, 0, 0, -.4, 'z', 16); b.use('dark'); fins(b, 4, -1.48, .08, .17, .3, .16, .12); b.use('grey'); fins(b, 4, .62, .08, .13, .16, .06, .08); },
   stunner(b) { b.use('white'); body(b, [[-2.3, 0], [-2.3, .13], [-2.24, .15], [-1.0, .15], [-.9, .115], [1.5, .115]]); b.use('seeker'); body(b, [[1.5, .115], [1.75, .1], [1.86, .085]]); b.push(0, .035, 1.85, -.12); b.use('nose'); body(b, [[0, .09], [.22, .07], [.42, .035], [.5, 0]]); b.pop(); b.push(0, -.05, 1.82, .1); b.use('seeker'); body(b, [[0, .07], [.12, .055], [.2, 0]]); b.pop(); b.use('grey'); fins(b, 4, -2.28, .15, .2, .36, .2, .14); fins(b, 4, -.7, .115, .16, .8, .5, .25); fins(b, 4, .8, .115, .14, .2, .1, .1, .02, PI / 4); b.use('yellow').pipe(.118, .05, .01, 0, 0, .3, 'z', 16); },
   pac3(b) { b.use('white'); body(b, [[-2.6, 0], [-2.6, .12], [-2.54, .145], [.9, .145]]); b.use('grey'); body(b, [[.9, .145], [1.5, .145]]); b.use('dark'); for (let k = 0; k < 4; k++) for (let i = 0; i < 14; i++) { const a = (i + k * .5) / 14 * PI * 2; b.cyl(.014, .02, cos(a) * .143, sin(a) * .143, 1.0 + k * .11, 'z', 5); } b.use('nose'); body(b, [[1.5, .145], [1.85, .125], [2.25, .075], [2.55, .02], [2.6, 0]]); b.use('grey'); fins(b, 4, -2.55, .145, .2, .42, .28, .12); b.use('white'); fins(b, 4, -.6, .145, .17, .9, .6, .3, .02, PI / 4); b.use('yellow').pipe(.149, .06, .01, 0, 0, .7, 'z', 18); b.use('dark').pipe(.149, .03, .01, 0, 0, -1.2, 'z', 18); },
@@ -1157,7 +1161,7 @@ export function makeMissile(type, side, small) {
   if (type === 'tomahawk' || type === 'mst' || type === 'kalibr') { const p = mesh(build('mis_booster', MISS.booster), m); p.position.z = type === 'kalibr' ? -3.3 : -3.4; g.add(p); g.userData.booster = p; const w = mesh(build('mis_tkwing', MISS.tkwing), m); g.add(w); g.userData.wing = w; }
   if (small) g.traverse(o => { o.castShadow = false; }); return g;
 }
-export const MISSILE_LEN = { tamir: 3, stunner: 4.6, pac3: 5.2, m48n6: 7.5, gmlrs: 3.9, hellfire: 1.6, tomahawk: 5.6, iskander: 7.2, shahed: 2.8, reaper: 9, thaad: 6.2, amraam: 3.7, p57e6: 3.2, brahmos: 7.8, grad: 2.8, maml: 1, tb2: 6.2, arrow3: 6.8, m40n6: 7.7, atacms: 4, stormshadow: 4, f16: 11, mig29: 12.4, a10: 13, su25: 11.5, harm: 4.1, kh31: 4.5, kh29: 3.9, maverick: 2.4, kh25: 3.5, aim120: 3.7, r77: 3.7, aim9: 2.8, r73: 2.9, f15: 14, su35: 14.8, sm6: 6, vulkan: 8, m9m331: 2.9, m9m96: 4.7, stinger: 1.5, kalibr: 5.6, oniks: 7.9, orion: 6.6, hermes: 6.6, qassam: 2.2, r107: .9, igla: 1.5, noor: 4.2, nsm: 4.2, kh35: 4.3, m54: 5.9, gmlrsaw: 3.9, atacmsu: 4, iskanderc: 7.2, mst: 5.6, harpoon: 3.9, kh31a: 4.5, gbu12: 3, mamc: .8, gemt: 5.3, m9m100: 2.4, aim9x: 2.8, essm: 3.7, spike: 1.6, usv: 4.8 };
+export const MISSILE_LEN = { icbm: 18, tamir: 3, stunner: 4.6, pac3: 5.2, m48n6: 7.5, gmlrs: 3.9, hellfire: 1.6, tomahawk: 5.6, iskander: 7.2, shahed: 2.8, reaper: 9, thaad: 6.2, amraam: 3.7, p57e6: 3.2, brahmos: 7.8, grad: 2.8, maml: 1, tb2: 6.2, arrow3: 6.8, m40n6: 7.7, atacms: 4, stormshadow: 4, f16: 11, mig29: 12.4, a10: 13, su25: 11.5, harm: 4.1, kh31: 4.5, kh29: 3.9, maverick: 2.4, kh25: 3.5, aim120: 3.7, r77: 3.7, aim9: 2.8, r73: 2.9, f15: 14, su35: 14.8, sm6: 6, vulkan: 8, m9m331: 2.9, m9m96: 4.7, stinger: 1.5, kalibr: 5.6, oniks: 7.9, orion: 6.6, hermes: 6.6, qassam: 2.2, r107: .9, igla: 1.5, noor: 4.2, nsm: 4.2, kh35: 4.3, m54: 5.9, gmlrsaw: 3.9, atacmsu: 4, iskanderc: 7.2, mst: 5.6, harpoon: 3.9, kh31a: 4.5, gbu12: 3, mamc: .8, gemt: 5.3, m9m100: 2.4, aim9x: 2.8, essm: 3.7, spike: 1.6, usv: 4.8 };
 
 export function makeUnit(type, side) { const u = MAKERS[type](side); u.type = type; u.side = side; return u; }
 export function triCount(o) { let t = 0; o.traverse(x => { if (x.isMesh) t += x.geometry.attributes.position.count / 3 * (x.isInstancedMesh ? x.count : 1); }); return t; }

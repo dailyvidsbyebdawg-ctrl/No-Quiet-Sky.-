@@ -188,3 +188,21 @@ export const SHOP = [
     ['Ground attack', 'gun runs on armour', ['su25', 'a10']],
     ['Strike jets', 'launch from a distance', ['mig29', 'f16']]]]];
 export const shopOf = t => { for (let i = 0; i < SHOP.length; i++) for (let j = 0; j < SHOP[i][2].length; j++) if (SHOP[i][2][j][2].includes(t)) return [i, j]; return [1, 2]; };
+// ---- the nation mode: buildings that make money, missiles and power. They are units like any other, so they can be placed, hit, repaired and sold ----
+const eco = (name, full, cost, hp, r, setup, blurb, x = {}) => ({ name, full, role: 'eco', nat: 1, cost, hp, r, setup, blurb, real: '', ...x });
+export const ECO = {
+  hq: eco('Command post', 'Command post', 0, 4200, 25, 1, 'Your seat of government, dug in deep. Lose it and your nation is finished. Light rockets barely scratch it.', { core: 1, pw: 5 }),
+  pump: eco('Oil pump', 'Oil pump', 10, 90, 8, 3, 'Pays every second for as long as it stands. Each one costs more than the last.', { inc: .13, up: 1.15, max: 30 }),
+  refinery: eco('Refinery', 'Oil refinery', 110, 240, 17, 7, 'Makes all your oil worth 15% more. Needs power.', { use: 3, up: 1.4, max: 4 }),
+  gen: eco('Power station', 'Gas power station', 60, 170, 12, 5, 'Runs radars, factories, refineries and laboratories. When there is too little, all of them slow down.', { pw: 10, up: 1.12 }),
+  works: eco('Missile factory', 'Missile factory', 80, 240, 17, 6, 'Builds missiles into storage, one at a time. More factories, more missiles.', { use: 3, up: 1.22, max: 8 }),
+  depot: eco('Depot', 'Munitions depot', 45, 150, 11, 4, 'Bunkers for 90 more units of stock. It goes up like a volcano if it is hit.', { store: 90, up: 1.12 }),
+  lab: eco('Laboratory', 'Research laboratory', 120, 170, 13, 6, 'Lets you research upgrades. A second and third one speed it up.', { use: 4, up: 1.5, max: 3, lvl: 2 }),
+  nplant: eco('Nuclear plant', 'Nuclear power plant', 480, 520, 20, 14, 'A huge amount of power, and the first step to a bomb. The towers can be seen from every island.', { pw: 45, max: 2, lvl: 8 }),
+  enrich: eco('Enrichment', 'Enrichment complex', 650, 340, 18, 18, 'Turns out one warhead at a time, very slowly. The whole world knows the moment you switch it on, and nobody will like it.', { use: 14, max: 2, lvl: 9, need: 'nplant' }),
+  silo: { name: 'Missile silo', full: 'ICBM silo', role: 'off', nat: 1, cost: 420, hp: 420, r: 13, mag: 1, rcost: 380, reload: 30, mis: 'icbm', gap: 6, setup: 12, blurb: 'One intercontinental missile under a steel door. Reaches any island. Needs a warhead from an enrichment complex.', real: '', lvl: 9, need: 'enrich', max: 3, use: 1 },
+};
+Object.assign(UNITS, ECO);
+MISSILES.icbm = { cls: 'ballistic', name: 'ICBM', v: 60, dmg: 3200, blast: 130, rcs: 2, cep: 3, S: 60, peak: 1.05, nuke: 1, g: { n: 'Inertial', fix: 0, track: 0 } };
+INFO.icbm = ['Intercontinental missile', 'A whole island', 'Star tracker and gyroscopes. Nothing jams it.', 'No, but it hardly matters.'];
+export const HUES = { a: '#9ed0dd', b: '#ff6038', c: '#c08cff', d: '#7bdc86', e: '#ffd24a', f: '#ff8fc4' };
