@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { UNITS, HUES } from './data.js';
 import { makeUnit, mat } from './models.js';
-import { flags } from './works.js';
+import { flags, seamGeo, seepGeo } from './works.js';
 import { groundH, isleOf, SIDES6 } from './terrain.js';
 import { K } from './vfx.js';
 const V3 = THREE.Vector3, R = Math.random, rr = (a, b) => a + (b - a) * R(), cl = (v, a, b) => v < a ? a : v > b ? b : v, PI = Math.PI; const SC = 1.7;
@@ -21,8 +21,10 @@ export function createNatView(scene, world, fx, audio, v) {
   const slot = (type, side) => { const k = type + side; let q = inst.get(k); if (!q) { const im = new THREE.InstancedMesh(farGeo(type), mat(side), 36); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.count = 0; scene.add(im); inst.set(k, q = { im, n: 0 }); } return q; };
   let fr = 0, tick = 0, made = 0; n.begin = () => { fr = ++tick % 3 === 0; made = 0; if (fr) for (const q of inst.values()) q.n = 0; };
   // true: this one is drawn as part of a batch this frame, leave it alone
-  n.far = (w, cam) => { const u = w.u, m = w.m, d = UNITS[u.type]; if (!n.on || u.dead || u.par) return false; const D = Math.hypot(cam.position.x - u.x, cam.position.y - u.y, cam.position.z - u.z), f = D > (w.fa ? FAR - 14 : FAR) * (d.nat ? .95 : d.sea ? 1.4 : 1); if (f && !geos.has(u.type) && made++ > 0) return false; if (!f) { w.fa = 0; return false; } w.fa = 1; m.root.visible = false; if (w.vt) vents(w, 0); if (fr) { const q = slot(u.type, u.side); if (q.n < 36) { _e.set(0, u.h, 0); _q.setFromEuler(_e); _m.compose(_p.set(u.x, u.y - .05, u.z), _q, _s.set(1, 1, 1)); q.im.setMatrixAt(q.n++, _m); } } return true; };
+  n.far = (w, cam) => { const u = w.u, m = w.m, d = UNITS[u.type]; if (!n.on || u.dead || u.par || (u.type === 'town' && (u.gw || 0) < 271)) return false; const D = Math.hypot(cam.position.x - u.x, cam.position.y - u.y, cam.position.z - u.z), f = D > (w.fa ? FAR - 14 : FAR) * (d.nat ? .95 : d.sea ? 1.4 : 1); if (f && !geos.has(u.type) && made++ > 0) return false; if (!f) { w.fa = 0; return false; } w.fa = 1; m.root.visible = false; if (w.vt) vents(w, 0); if (fr) { const q = slot(u.type, u.side); if (q.n < 36) { _e.set(0, u.h, 0); _q.setFromEuler(_e); _m.compose(_p.set(u.x, u.y - .05, u.z), _q, _s.set(1, 1, 1)); q.im.setMatrixAt(q.n++, _m); } } return true; };
   n.end = () => { if (fr) for (const q of inst.values()) { q.im.count = q.n; q.im.visible = q.n > 0; if (q.n) q.im.instanceMatrix.needsUpdate = true; } };
+  // ----- ore seams and oil fields, until somebody builds on them -----
+  let marks = null, mt = 0; const ground = () => { const D = v.sim.S.N && v.sim.S.N.dep; if (!D) return; if (!marks) { const mk = (g, c) => { const im = new THREE.InstancedMesh(g, mat('a'), c); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; scene.add(im); return im; }; marks = { ore: mk(seamGeo(), 36), oil: mk(seepGeo(), 24) }; } for (const k of ['ore', 'oil']) { let i = 0; for (const s of SIDES6) for (const p of D[s][k]) { if (i >= marks[k].instanceMatrix.count) break; const y = groundH(p[0], p[1]), busy = v.sim.S.units.some(u => !u.dead && !u.sea && Math.hypot(u.x - p[0], u.z - p[1]) < u.r + 3); if (busy) continue; _e.set(0, p[0] * .7 + p[1], 0); _q.setFromEuler(_e); _m.compose(_p.set(p[0], y - .05, p[1]), _q, _s.set(1, 1, 1)); marks[k].setMatrixAt(i++, _m); } marks[k].count = i; marks[k].visible = i > 0; marks[k].instanceMatrix.needsUpdate = true; } };
   // ----- chimneys, cooling towers and the flare at the refinery -----
   const vents = (w, on) => { if (!on) { if (w.vt) for (const e of w.vt) fx.stop(e); w.vt = null; return; } if (w.vt || !w.m.vents) return; w.m.root.updateMatrixWorld(true); w.vt = w.m.vents.filter(q => q[3] !== 'flare').map(([x, y, z, k]) => { _v.set(x, y, z).applyMatrix4(w.m.body.matrixWorld); return fx.vent(_v.x, _v.y, _v.z, k); }); const f = w.m.vents.find(q => q[3] === 'flare'); w.fl = f ? new V3(f[0], f[1], f[2]).applyMatrix4(w.m.body.matrixWorld) : null; };
   const up = new V3(.12, 1, .05).normalize();
@@ -50,9 +52,9 @@ export function createNatView(scene, world, fx, audio, v) {
     return t < 32;
   };
   n.update = (dt, cam) => {
-    if (!n.on) return; flags(fx.time, cl(world.exposure ? .42 / world.exposure : 1, .12, 1) * (1 - (world.night || 0) * .75)); const S = v.sim.S; for (const s of SIDES6) { const D = S.sides[s], m = dome(s), on = D && D.sh && D.sh.on && !D.out; m.userData.k = cl((m.userData.k || 0) + (on ? dt * .8 : -dt * 1.3), 0, 1); const k = m.userData.k; m.visible = k > .01; if (m.visible) { const o = isleOf(s), e = k * k * (3 - 2 * k), r = o.r + 72; m.position.set(o.x, -1, o.z); m.scale.set(r * (.9 + .1 * e), r * .5 * (.3 + .7 * e), r * (.9 + .1 * e)); m.material.uniforms.t.value = fx.time; m.material.uniforms.k.value = e * (on ? 1 + Math.max(0, .9 - (S.t - D.sh.t)) * 3 : 1); m.material.uniforms.nt.value = world.night || 0; } }
+    if (!n.on) return; if ((mt -= dt) < 0) { mt = 1; ground(); } flags(fx.time, cl(world.exposure ? .42 / world.exposure : 1, .12, 1) * (1 - (world.night || 0) * .75)); const S = v.sim.S; for (const s of SIDES6) { const D = S.sides[s], m = dome(s), on = D && D.sh && D.sh.on && !D.out; m.userData.k = cl((m.userData.k || 0) + (on ? dt * .8 : -dt * 1.3), 0, 1); const k = m.userData.k; m.visible = k > .01; if (m.visible) { const o = isleOf(s), e = k * k * (3 - 2 * k), r = o.r + 72; m.position.set(o.x, -1, o.z); m.scale.set(r * (.9 + .1 * e), r * .5 * (.3 + .7 * e), r * (.9 + .1 * e)); m.material.uniforms.t.value = fx.time; m.material.uniforms.k.value = e * (on ? 1 + Math.max(0, .9 - (S.t - D.sh.t)) * 3 : 1); m.material.uniforms.nt.value = world.night || 0; } }
     for (let i = bombs.length - 1; i >= 0; i--) if (!bombFrame(bombs[i], dt)) bombs.splice(i, 1); if (!bombs.length) ball.visible = shell.visible = false; if (fx.white > 0) fx.white = Math.max(0, fx.white - dt * (fx.white > .8 ? .5 : .34));
   };
-  n.start = on => { n.on = on ? 1 : 0; bombs.length = 0; ball.visible = shell.visible = false; fx.white = 0; for (const q of inst.values()) { q.im.count = 0; q.im.visible = false; } for (const s in domes) { domes[s].visible = false; domes[s].userData.k = 0; } };
+  n.start = on => { n.on = on ? 1 : 0; mt = 0; if (marks && !on) marks.ore.visible = marks.oil.visible = false; bombs.length = 0; ball.visible = shell.visible = false; fx.white = 0; for (const q of inst.values()) { q.im.count = 0; q.im.visible = false; } for (const s in domes) { domes[s].visible = false; domes[s].userData.k = 0; } };
   return n;
 }

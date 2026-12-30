@@ -192,8 +192,15 @@ export const shopOf = t => { for (let i = 0; i < SHOP.length; i++) for (let j = 
 const eco = (name, full, cost, hp, r, setup, blurb, x = {}) => ({ name, full, role: 'eco', nat: 1, cost, hp, r, setup, blurb, real: '', ...x });
 export const ECO = {
   hq: eco('Command post', 'Command post', 0, 4200, 25, 1, 'Your seat of government, dug in deep. Lose it and your nation is finished. Light rockets barely scratch it.', { core: 1, pw: 5 }),
-  pump: eco('Oil pump', 'Oil pump', 10, 90, 8, 3, 'Pays every second for as long as it stands. Each one costs more than the last.', { inc: .13, up: 1.15, max: 30 }),
-  refinery: eco('Refinery', 'Oil refinery', 110, 240, 17, 7, 'Makes all your oil worth 15% more. Needs power.', { use: 3, up: 1.4, max: 4 }),
+  pump: eco('Oil pump', 'Oil pump', 10, 90, 8, 3, 'Pays every second for as long as it stands. Each one costs more than the last.', { inc: 0.1, up: 1.23, max: 20 }),
+  mine: { name: 'Ore mine', full: 'Ore mine', role: 'eco', nat: 1, cost: 32, hp: 150, r: 9.5, setup: 4, inc: 0.12, up: 1.4, max: 10, seam: 1, blurb: 'Pays every second, but it has to stand on an ore seam and there are only five on your island. A smelter doubles what it earns.', real: '' },
+  town: { name: 'Town', full: 'Town', role: 'eco', nat: 1, cost: 40, hp: 130, r: 15, setup: 5, inc: 0.28, up: 1.45, max: 5, blurb: 'Pays taxes, more and more as it grows from a few houses to blocks of flats in six minutes. Bombs shrink it, and nobody wants to live next to a refinery.', real: '' },
+  harbour: { name: 'Harbour', full: 'Trading harbour', role: 'eco', nat: 1, cost: 90, hp: 220, r: 15, setup: 7, up: 1.9, max: 2, lvl: 2, shore: 1, quay: 1, blurb: 'Pays for every nation that does not hate you, and three times as much for one you have a pact with. Closed while your shield is up.', real: '' },
+  arms: { name: 'Export office', full: 'Arms export office', role: 'eco', nat: 1, cost: 120, hp: 150, r: 11, setup: 5, max: 1, lvl: 3, need: 'works', blurb: 'Factories with nothing to do build for foreign customers instead. Pays for every idle factory.', real: '' },
+  bank: { name: 'Bank', full: 'National bank', role: 'eco', nat: 1, cost: 160, hp: 210, r: 12, setup: 6, up: 1.6, max: 2, lvl: 4, blurb: 'Pays interest on the money you have saved, up to $800M. If it burns, a tenth of your money burns with it.', real: '' },
+  smelter: { name: 'Smelter', full: 'Steel smelter', role: 'eco', nat: 1, cost: 110, hp: 230, r: 16, setup: 7, use: 4, up: 1.6, max: 3, lvl: 2, need: 'mine', blurb: 'Doubles what three mines pay, and its steel makes every missile you build 8% cheaper. Needs power.', real: '' },
+  wind: { name: 'Wind turbine', full: 'Wind turbine', role: 'eco', nat: 1, cost: 21, hp: 45, r: 5.5, setup: 2.5, pw: 4, up: 1.07, max: 12, blurb: 'Cheap power, four units each. It stands still in a storm and falls over if you look at it wrong.', real: '' },
+  refinery: eco('Refinery', 'Oil refinery', 110, 240, 17, 7, 'Makes all your oil worth 13% more. Needs power.', { use: 3, up: 1.5, max: 4 }),
   gen: eco('Power station', 'Gas power station', 60, 170, 12, 5, 'Runs radars, factories, refineries and laboratories. When there is too little, all of them slow down.', { pw: 10, up: 1.12 }),
   works: eco('Missile factory', 'Missile factory', 80, 240, 17, 6, 'Builds missiles into storage, one at a time. More factories, more missiles.', { use: 3, up: 1.22, max: 8 }),
   depot: eco('Depot', 'Munitions depot', 45, 150, 11, 4, 'Bunkers for 90 more units of stock. It goes up like a volcano if it is hit.', { store: 90, up: 1.12 }),

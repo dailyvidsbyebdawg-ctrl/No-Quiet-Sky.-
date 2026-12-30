@@ -18,6 +18,7 @@ export const MATS = {
   deck: [0x4c5154, 0, .05, .93, 0], navy: [0x7f8a92, 0, .15, .62, 0], navy2: [0x6c7a80, 0, .15, .66, 0], asphalt: [0x3f4143, 0, 0, .95, 0], concreteD: [0x6a675f, 0, 0, .95, 0], rust: [0x7a4a2c, 0, .3, .85, 0], brick: [0x84503c, 0, 0, .92, 0],
   roof: [0x4d5154, 0, .2, .75, 0], wood: [0x7a5a38, 0, 0, .9, 0], blue: [0x2c4f78, 0, .1, .55, 0],
   green: [0x3a4a30, 0, .05, .75, 0], lamp: [0xfff1cf, 0, 0, .3, .55], redlamp: [0xff3018, 0, 0, .3, .9],
+  dirt: [0x6e563e, 0, 0, .97, 0],
   screen: [0x7fd6e8, 0, 0, .3, .9], bluelamp: [0x58b8ff, 0, 0, .3, .9], amber: [0xffa020, 0, 0, .3, .5], seeker: [0x1a1014, 0, .6, .08, 0],
   composite: [0xbfc2bd, 0, .05, .5, 0], nose: [0xe9e4d4, 0, .02, .38, 0], fin: [0x9aa09c, 0, .3, .45, 0],
 };
