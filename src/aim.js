@@ -30,7 +30,7 @@ export const addAim = Sim => Object.assign(Sim.prototype, {
   },
   // other things worth hitting close to a point
   around(s, o, R, n) {
-    const L = [], S = this.S; for (const u of S.units) if (!u.dead && !u.par && u.side !== s && this.foe(s, u.side) && !this.under(u) && (this.nat || (u.seen && S.t - u.seen.t < 70))) { const x = u.seen ? u.seen.x : u.x, z = u.seen ? u.seen.z : u.z, d = hyp(x - o.x, z - o.z); if (d < R) L.push([d, { x, z, id: u.id }]); }
+    const L = [], S = this.S; for (const u of S.units) if (!u.dead && !u.par && u.side !== s && this.foe(s, u.side) && !this.under(u) && (this.nat ? this.known(s, u) : u.seen && S.t - u.seen.t < 70)) { const x = u.seen ? u.seen.x : u.x, z = u.seen ? u.seen.z : u.z, d = hyp(x - o.x, z - o.z); if (d < R) L.push([d, { x, z, id: u.id }]); }
     if (!this.nat) for (const i of S.sides[other(s)].infra) if (!i.dead && !(i.hid && !i.found)) { const d = hyp(i.x - o.x, i.z - o.z); if (d < R) L.push([d, { x: i.x, z: i.z, id: 0, s: i.side ? i.side + i.i : other(s) + i.i }]); } return L.sort((a, b) => a[0] - b[0]).slice(0, n).map(q => q[1]);
   },
   // hand out the shots: orders are { id, n, to }, to being one marked target or nothing for all of them. Returns [unit, target] for every missile
